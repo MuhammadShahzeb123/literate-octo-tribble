@@ -1,0 +1,54 @@
+hardikpandya/stop-slop — Agent skills
+▣Secure Skills - Our commitment to the security of the Skills registry. Read more
+Skills
+TopicsOfficialAuditsDocs
+NavigateTopicsOfficialAuditsDocs
+skills/hardikpandya/stop-slop
+hardikpandya/stop-slop
+1 skill23.4K total installsGitHub
+$ npx skills add hardikpandya/stop-slop
+CommandPrompt
+Skill
+Installs
+stop-slop
+23.4K
+Browse
+- All skills
+- Official
+- Packs
+- Security audits
+Topics
+- React
+- Next.js
+- Design & UI
+- Mobile
+- Agent workflows
+- Databases
+- Testing
+- Marketing
+- All topics →
+Agents
+- Claude Code
+- Cursor
+- Codex
+- GitHub Copilot
+- Windsurf
+- Gemini
+- Cline
+- AMP
+- Antigravity
+- OpenClaw
+- All agents →
+Docs
+- Overview
+- CLI
+- Customize pages
+- API
+- FAQ
+Project
+- About
+- Contact
+- Privacy
+- Terms
+- GitHub
+Made with care by Vercel.Skills are open source on GitHub.

@@ -1,0 +1,54 @@
+blader/humanizer — Agent skills
+▣Secure Skills - Our commitment to the security of the Skills registry. Read more
+Skills
+TopicsOfficialAuditsDocs
+NavigateTopicsOfficialAuditsDocs
+skills/blader/humanizer
+blader/humanizer
+1 skill18.2K total installsGitHub
+$ npx skills add blader/humanizer
+CommandPrompt
+Skill
+Installs
+humanizer
+18.2K
+Browse
+- All skills
+- Official
+- Packs
+- Security audits
+Topics
+- React
+- Next.js
+- Design & UI
+- Mobile
+- Agent workflows
+- Databases
+- Testing
+- Marketing
+- All topics →
+Agents
+- Claude Code
+- Cursor
+- Codex
+- GitHub Copilot
+- Windsurf
+- Gemini
+- Cline
+- AMP
+- Antigravity
+- OpenClaw
+- All agents →
+Docs
+- Overview
+- CLI
+- Customize pages
+- API
+- FAQ
+Project
+- About
+- Contact
+- Privacy
+- Terms
+- GitHub
+Made with care by Vercel.Skills are open source on GitHub.

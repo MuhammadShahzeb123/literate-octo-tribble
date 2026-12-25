@@ -1,0 +1,66 @@
+unslop — cursor/plugins
+▣Secure Skills - Our commitment to the security of the Skills registry. Read more
+Skills
+TopicsOfficialAuditsDocs
+NavigateTopicsOfficialAuditsDocs
+skills/cursor/plugins/unslop
+unslop
+Installation
+CommandPrompt
+$ npx skills add https://github.com/cursor/plugins --skill unslop
+SKILL.md
+Unslop
+Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
+Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
+Show more
+Installs
+55.4K
+Repositorycursor/plugins
+GitHub Stars
+27.6K
+First Seen
+May 24, 2026
+Security Audits
+Gen Agent Trust HubPass
+SocketPass
+SnykPass
+Browse
+- All skills
+- Official
+- Packs
+- Security audits
+Topics
+- React
+- Next.js
+- Design & UI
+- Mobile
+- Agent workflows
+- Databases
+- Testing
+- Marketing
+- All topics →
+Agents
+- Claude Code
+- Cursor
+- Codex
+- GitHub Copilot
+- Windsurf
+- Gemini
+- Cline
+- AMP
+- Antigravity
+- OpenClaw
+- All agents →
+Docs
+- Overview
+- CLI
+- Customize pages
+- API
+- FAQ
+Project
+- About
+- Contact
+- Privacy
+- Terms
+- GitHub
+Made with care by Vercel.Skills are open source on GitHub.

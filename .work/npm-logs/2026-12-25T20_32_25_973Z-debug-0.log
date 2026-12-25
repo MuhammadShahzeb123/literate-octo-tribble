@@ -1,0 +1,37 @@
+0 verbose cli /home/shahzeb/Applications/Harness/runtime/node_modules/node-linux-x64/bin/node /usr/share/nodejs/npm/bin/npm-cli.js
+1 info using npm@12.2.2
+2 info using node@v24.24.0
+3 silly config load:file:/usr/share/nodejs/npm/npmrc
+4 silly config load:file:/home/shahzeb/Desktop/Code/ephemeral-chat-website/.npmrc
+5 silly config load:file:/home/shahzeb/.npmrc
+6 silly config load:file:/etc/npmrc
+7 verbose title npm exec modern-web-guidance@latest search scroll driven reveal animation --skill-version 2026_11_26-0b45137d
+8 verbose argv "exec" "--yes" "--" "modern-web-guidance@latest" "search" "scroll driven reveal animation" "--skill-version" "2026_11_26-0b45137d"
+9 verbose logfile logs-max:10 dir:/home/shahzeb/Desktop/Code/ephemeral-chat-website/.work/npm-logs/2026-12-25T20_32_25_973Z-
+10 verbose logfile /home/shahzeb/Desktop/Code/ephemeral-chat-website/.work/npm-logs/2026-12-25T20_32_25_973Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 http fetch GET 200 https://registry.npmjs.org/modern-web-guidance 218ms (cache miss)
+14 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+15 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+16 silly idealTree buildDeps
+17 silly fetch manifest modern-web-guidance@1.0.5
+18 silly packumentCache full:https://registry.npmjs.org/modern-web-guidance cache-miss
+19 http fetch GET 200 https://registry.npmjs.org/modern-web-guidance 321ms (cache miss)
+20 silly packumentCache full:https://registry.npmjs.org/modern-web-guidance set size:undefined disposed:false
+21 silly placeDep ROOT modern-web-guidance@1.0.5 OK for:  want: 1.0.5
+22 silly reify moves {}
+23 silly audit bulk request { 'modern-web-guidance': [ '1.0.5' ] }
+24 http cache modern-web-guidance@https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.5.tgz 0ms (cache hit)
+25 silly tarball no local data for modern-web-guidance@https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.5.tgz. Extracting by manifest.
+26 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 383ms
+27 silly audit report {}
+28 http fetch GET 200 https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-1.0.5.tgz 17348ms (cache miss)
+29 notice run npx
+30 notice run 'modern-web-guidance' search scroll driven reveal animation --skill-version 2026_11_26-0b45137d
+31 verbose cwd /home/shahzeb/Desktop/Code/ephemeral-chat-website
+32 verbose os Linux 7.1.5+kali-amd64
+33 verbose node v24.24.0
+34 verbose npm  v12.2.2
+35 verbose exit 0
+36 info ok

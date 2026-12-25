@@ -1,0 +1,120 @@
+/* Phone and tablet layer: one gutter, flat panels, one-thumb controls. */
+@media (max-width: 900px) {
+  :root { --maxw: 100%; }
+  html { scroll-padding-bottom: 88px; }
+  .container { padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  .nav-links.is-open { top: 100%; max-height: calc(100dvh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); gap: 0; }
+  .nav-links a { display: flex; align-items: center; min-height: 52px; padding-inline: 0; border-bottom: 1px solid var(--line); }
+  .nav-links a:last-child { border-bottom: 0; }
+
+  /* Bottom action bar: where you are, and the one action that matters */
+  .chapter-dock { bottom: 0; }
+  .chapter-dock-pill { width: 100%; gap: 10px; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: 0; background: var(--dock-bg-open); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dock-ram, .dock-chapter { display: none; }
+  .dock-cta { display: inline-flex; flex: 1 1 auto; order: 2; }
+  .dock-toggle { order: 1; min-height: 48px; border-radius: var(--rb-r-lg); }
+  .dock-launch { display: none; }
+  .chapter-dock-panel { width: calc(100vw - 32px); max-height: calc(100dvh - var(--bar) - 100px); overflow-y: auto; }
+  .site-footer { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+
+  /* The step buttons drive the diagram, so only the chosen step's text is shown. */
+  .lifecycle-stage { padding: 0; gap: 0; overflow: hidden; }
+  .vault-stage { border: 0; border-radius: 0; }
+  .lifecycle-chapters { display: grid; border-top: 1px solid var(--line); }
+  .chapter-card { grid-area: 1 / 1; justify-content: flex-start; border: 0; border-radius: 0; padding: 18px 16px 20px 24px; background: var(--surface); }
+  .chapter-card[data-active="false"] { visibility: hidden; }
+  .chapter-card[data-active="true"] { background-color: var(--surface); box-shadow: none; }
+  .chapter-card p { font-size: 15px; }
+
+  .platform-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .platform-tabs::-webkit-scrollbar { display: none; }
+  .platform-tab { flex: 0 0 auto; }
+  .theme-chip, .copy-btn, .panic-mini-btn, .sim-act-btn { min-height: 44px; }
+}
+
+@media (max-width: 600px) {
+  .section { padding: 44px 0; }
+  .px-scroll-bridge { height: 30px; }
+  .section-head { gap: 8px; margin-bottom: 20px; }
+  .section-lead { font-size: 16px; }
+  .topbar .nav-toggle { width: 44px; height: 44px; }
+  .topbar .theme-mode-toggle { min-height: 44px; font-size: 13px; }
+  /* One visible label: the mode in use. */
+  .theme-mode-toggle[aria-pressed="false"] .mode-seg-light,
+  .theme-mode-toggle[aria-pressed="true"] .mode-seg-slate { display: none; }
+  .theme-mode-toggle, .theme-mode-toggle .mode-seg { border-radius: var(--rb-r-md); }
+
+  .hero { padding: 32px 0 16px; }
+  .hero-grid { gap: 28px; }
+  .hero-copy { gap: 14px; }
+  .hero-copy h1 { font-size: clamp(38px, 11.6vw, 52px); }
+  .hero-sub { font-size: 16px; }
+  .hero-cta-row { flex-wrap: nowrap; gap: 10px; }
+  .hero-cta-row .btn { flex: 1 1 0; width: auto; padding-inline: 10px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; }
+  .hero-stat { padding: 12px 16px; }
+  .hero-stat:nth-child(odd) { border-left: 0; }
+  .hero-stat:nth-child(n + 3) { border-top: 1px solid var(--line); }
+
+  .wire-head, .wire-row { padding-inline: 16px; }
+  .wire-row { padding-block: 12px; }
+  .wire-foot { padding-left: 16px; }
+  .wire-peer { min-height: 26px; }
+  .appearance-studio > summary { padding-inline: 16px; }
+  .studio-body { padding: 16px; gap: 24px; }
+  .sim-surface { padding: 14px; gap: 12px; min-height: 0; }
+  .sim-msg { max-width: 92%; padding: 12px; }
+  .sim-feed { flex: none; height: 260px; }
+
+  .platform-hub { padding: 0; overflow: hidden; }
+  .platform-tabs { border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); padding: 8px; gap: 4px; }
+  .platform-tab { padding-inline: 14px; }
+  .platform-panels { padding: 20px 16px 16px; }
+  .platform-panel { gap: 20px; }
+  .panel-top > div:first-child { flex-basis: 100%; gap: 6px; }
+  .panel-actions { gap: 10px; }
+  .panel-actions .btn { flex: 1 1 0; padding-inline: 10px; }
+  .update-truth-grid { gap: 12px; margin-top: 12px; }
+  .truth-card { padding: 18px 16px; gap: 6px; }
+
+  /* The diagram fits the screen; its labels grow to stay readable. */
+  .sovereign-grid { gap: 20px; }
+  .sovereign-visual { padding: 0; overflow: hidden; }
+  .sovereign-svg { width: 100%; min-width: 0; }
+  .sovereign-svg .mesh-labels, .sovereign-svg .mesh-subtitle { font-size: 20px; }
+  .sovereign-svg .mesh-title { font-size: 22px; }
+  .sovereign-list li { padding: 16px; gap: 4px; }
+
+  /* Tables become labelled rows, so nothing scrolls sideways. */
+  .table-wrap { overflow: visible; }
+  .compare-table { min-width: 0; font-size: 15px; }
+  .compare-table, .compare-table tbody, .compare-table tr, .compare-table th, .compare-table td { display: block; }
+  .compare-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .compare-table tr { padding: 16px; border-bottom: 1px solid var(--line); }
+  .compare-table tr:last-child { border-bottom: 0; }
+  .compare-table tbody th:first-child, .compare-table tbody td { padding: 0; border: 0; background: none; }
+  .compare-table tbody th { margin-bottom: 8px; font-weight: 700; }
+  .compare-table tbody td { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; margin-top: 6px; }
+  .compare-table tbody td::before { content: attr(data-label); font-weight: 400; color: var(--ink-muted); }
+  .spec-details > summary { padding-inline: 16px; }
+
+  .bench-card { padding: 16px; gap: 16px; margin-bottom: 40px; }
+  .bench-top { gap: 16px; }
+  .bench-top > div { flex-basis: 100%; gap: 6px; }
+  .bench-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bench-metric { padding: 12px; }
+  .faq-item { padding-inline: 16px; }
+  .faq-item summary { min-height: 56px; font-size: 16px; }
+  .faq-item p { padding-bottom: 18px; }
+
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-bottom { padding-top: 24px; }
+}
+
+@media (max-width: 360px) {
+  .wire-local { display: none; }
+  .hero-cta-row, .panel-actions { flex-wrap: wrap; }
+  .hero-cta-row .btn, .panel-actions .btn { flex-basis: 100%; }
+  .compare-table tbody td { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

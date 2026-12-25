@@ -1,0 +1,9 @@
+invite True
+reply True Reply ready. Send it back.
+verify stage True True 
+codes equal True 983719531779020887213103587639708468159602509752826645252696
+live True True
+delivered True
+delivered True
+errors b []
+room errors []

@@ -1,0 +1,100 @@
+/* Site-owned skin for the chat client. app.html itself stays byte-identical to the
+   pinned release, so this file changes presentation only: colour, spacing, order. */
+
+/* Default theme: same near-black and signal yellow as the website. */
+:root[data-theme="mineral-dusk"] {
+  --bg: #0a0c10; --bg-2: #0a0c10; --canvas-bg: #07090c;
+  --surface: #13171d; --surface-solid: #242b35; --surface-2: #13171d;
+  --line: #343c48; --line-soft: #232932;
+  --ink: #f1f3f6; --ink-dim: #bcc3cd; --ink-faint: #959eab;
+  --accent: #f5c82e; --accent-2: #f5c82e; --accent-ink: #171205;
+  --accent-soft: rgba(245, 200, 46, .10); --accent-glow: transparent;
+  --sand: #c5ccd6; --wash-1: transparent; --wash-2: transparent;
+  --ok: #2fc98a; --danger: #ff9aa3; --crimson: #f0525f; --warn: #f0a13a;
+  --glass: #13171d; --dot-grid: rgba(222, 229, 239, .06);
+  --input-bg: #07090c; --tab-well: #07090c; --topbar-bg: #0a0c10;
+  --composer-bg: #0a0c10;
+  --msg-me-bg: rgba(245, 200, 46, .12); --msg-me-line: rgba(245, 200, 46, .40);
+}
+/* The client paints these two canvases mint in this theme. */
+:root[data-theme="mineral-dusk"] #themeBgCanvas { opacity: 0; }
+:root[data-theme="mineral-dusk"] #appKeyCanvas { filter: grayscale(1) sepia(1) saturate(3.4) hue-rotate(6deg); }
+:root[data-theme="mineral-dusk"] #activeThemeDots span:nth-child(1),
+[data-theme-pick="mineral-dusk"] .swatches i:nth-child(1) { background: #0a0c10 !important; }
+:root[data-theme="mineral-dusk"] #activeThemeDots span:nth-child(2),
+[data-theme-pick="mineral-dusk"] .swatches i:nth-child(2),
+[data-theme-pick="mineral-dusk"] .drawer-swatch-dot { background: #f5c82e !important; }
+
+/* Panels, all themes */
+:root { --radius: 14px; --shadow-2: 0 16px 48px rgba(0, 0, 0, .28); }
+[hidden] { display: none !important; }
+.btn, .icon-btn, .role-btn, .mode-tab, .v4-bar-btn, .v4-tool-btn, .v4-ttl-select,
+textarea, input[type="text"], input[type="url"] { border-radius: 8px; }
+.mode-tabs, .ram-card, .composer-row, .v4-live-bar, .sas-cell, .room-code { border-radius: 10px; }
+.btn.primary { background: var(--accent); box-shadow: none; }
+.brand .tag, .v4-pill { border-radius: 4px; }
+.field > label, .field-head, .ram-card-head { font-family: var(--font-ui); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-dim); }
+.hint, .theme-card-desc, .theme-toggle-row .toggle-meta span { color: var(--ink-dim); }
+.forge-panel { background: var(--surface); }
+.forge-panel::before { display: none; }
+.forge-intro h1 { letter-spacing: -.035em; }
+#createInviteBtn, #connectBtn, #replyBtn, #relayCreate, #relayJoin { width: 100%; min-height: 48px; }
+.field > .btn.primary { margin-top: 12px; }
+.sas-cell { font-size: 22px; }
+
+/* Screens open like a shutter; each block of the safety number unlocks in turn. */
+.stage { animation: vaultOpen .36s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes vaultOpen { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 -60px 0); } }
+.sas-cell { animation: digitLock .3s steps(4, end) both; }
+.sas-cell:nth-child(4n + 2) { animation-delay: .06s; }
+.sas-cell:nth-child(4n + 3) { animation-delay: .12s; }
+.sas-cell:nth-child(4n) { animation-delay: .18s; }
+.sas-cell:nth-child(n + 5) { animation-duration: .45s; }
+.sas-cell:nth-child(n + 9) { animation-duration: .6s; }
+@keyframes digitLock { from { color: transparent; border-color: var(--accent); background: var(--accent-soft); } }
+/* The banner row is usually empty, so pin the log and composer to their own rows. */
+.live-wrap > .chat-log { grid-row: 3; }
+.live-wrap > .composer { grid-row: 4; }
+.msg:not(.me):not(.sys) { align-self: flex-start; }
+.composer textarea::placeholder { white-space: nowrap; }
+.msg { animation: vaultOpen .24s cubic-bezier(.22, 1, .36, 1) both; }
+
+/* Below the two-column layout, the invite form comes before the explanation. */
+@media (max-width: 860px) {
+  .forge-grid { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+  .forge-intro { display: contents; }
+  .forge-intro h1 { order: 1; margin: 0; font-size: clamp(26px, 7.4vw, 36px); }
+  .forge-intro .lede { order: 2; margin: 0; }
+  .forge-panel { order: 3; }
+  .assurances { order: 4; margin: 8px 0 0; }
+  .ram-card { order: 5; }
+}
+@media (max-width: 640px) {
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand tools" "status stage"; gap: 4px 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); }
+  .topbar .brand { grid-area: brand; min-width: 0; gap: 8px; }
+  .topbar .wordmark { font-size: 18px; }
+  .topbar-tools { grid-area: tools; gap: 6px; justify-self: end; }
+  .topbar-tools .icon-btn { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+  .topbar .spacer { display: none; }
+  .stage-indicator { grid-area: stage; justify-self: end; align-self: center; margin: 0; }
+  .topbar .v4-pill { grid-area: status; justify-self: start; max-width: 100%; min-width: 0; padding: 0; border: 0; background: none; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .theme-popover { top: calc(max(8px, env(safe-area-inset-top)) + 84px); max-height: calc(100dvh - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .theme-pop-close { height: 44px; width: 44px; }
+  .theme-tab, .btn.small, .v4-bar-btn, .v4-tool-btn, .v4-ttl-select { min-height: 44px; }
+  .v4-bar-btn, .v4-tool-btn, .v4-ttl-select { font-size: 13px; }
+  .forge-grid > *, .forge-panel, .ram-card, .field, .link-row > input, .v4-qr-card { min-width: 0; }
+  .field-head { align-items: center; }
+  .ram-card-head, .field-head, .field-tools { flex-wrap: wrap; }
+  .ram-stat, .state-line, .v4-spake-status { overflow-wrap: anywhere; }
+  .ram-card canvas, #relayQr { max-width: 100%; }
+  textarea, input[type="text"], input[type="url"], .composer textarea { font-size: 16px; } /* Avoid automatic iOS focus zoom. */
+  .verify-wrap { margin-top: 0; padding: 20px 16px; }
+  .verify-wrap h2 { font-size: 26px; }
+  .sas-grid { gap: 8px; }
+  .verify-actions { flex-direction: column; }
+  .live-wrap { height: calc(100dvh - 134px); min-height: 0; gap: 8px; }
+}
+@media (min-width: 641px) and (max-width: 860px) and (max-height: 500px) {
+  .theme-popover { max-height: calc(100dvh - 76px - env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+}

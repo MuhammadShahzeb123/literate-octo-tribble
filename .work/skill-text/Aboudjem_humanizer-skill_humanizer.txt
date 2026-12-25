@@ -1,0 +1,76 @@
+humanizer — aboudjem/humanizer-skill
+▣Secure Skills - Our commitment to the security of the Skills registry. Read more
+Skills
+TopicsOfficialAuditsDocs
+NavigateTopicsOfficialAuditsDocs
+skills/aboudjem/humanizer-skill/humanizer
+humanizer
+Installation
+CommandPrompt
+$ npx skills add https://github.com/aboudjem/humanizer-skill --skill humanizer
+SKILL.md
+Humanizer: Make Text Sound Like a Human Wrote It
+Take text that smells like a chatbot wrote it and rewrite it as a specific, opinionated human. Detects 55 AI writing patterns, scores them 0-100, applies a chosen voice profile, and varies sentence-length burstiness so the result reads as written by a person.
+Quick reference
+Modes
+ | Mode
+ | What it does
+ | detect
+ | Scan text, report patterns, output a 0-100 AI-tell score. No rewrite.
+ | rewrite
+ | Full transform with voice injection. Default mode.
+ | edit
+ | In-place file editing using the Edit tool. Minimal targeted changes.
+Voices
+Show more
+Installs
+1.8K
+Repositoryaboudjem/humanizer-skill
+GitHub Stars
+352
+First Seen
+Apr 8, 2026
+Security Audits
+Gen Agent Trust HubPass
+SocketPass
+SnykPass
+Browse
+- All skills
+- Official
+- Packs
+- Security audits
+Topics
+- React
+- Next.js
+- Design & UI
+- Mobile
+- Agent workflows
+- Databases
+- Testing
+- Marketing
+- All topics →
+Agents
+- Claude Code
+- Cursor
+- Codex
+- GitHub Copilot
+- Windsurf
+- Gemini
+- Cline
+- AMP
+- Antigravity
+- OpenClaw
+- All agents →
+Docs
+- Overview
+- CLI
+- Customize pages
+- API
+- FAQ
+Project
+- About
+- Contact
+- Privacy
+- Terms
+- GitHub
+Made with care by Vercel.Skills are open source on GitHub.

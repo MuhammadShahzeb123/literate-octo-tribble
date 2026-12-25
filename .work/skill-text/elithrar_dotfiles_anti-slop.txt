@@ -1,0 +1,67 @@
+anti-slop — elithrar/dotfiles
+▣Secure Skills - Our commitment to the security of the Skills registry. Read more
+Skills
+TopicsOfficialAuditsDocs
+NavigateTopicsOfficialAuditsDocs
+skills/elithrar/dotfiles/anti-slop
+anti-slop
+Installation
+CommandPrompt
+$ npx skills add https://github.com/elithrar/dotfiles --skill anti-slop
+SKILL.md
+Anti-slop editing
+Make small phrasing changes that remove filler without flattening voice. Preserve facts, citations, technical claims, paragraph structure, and the author's argument unless the user asks for a broader rewrite. Stylistic patterns cannot establish whether a person or model wrote a passage.
+Read the whole piece to understand its voice. Flag phrasing only when it adds no meaning or repeats a formula; preserve deliberate fragments, parallelism, humor, and useful contrast. When a candidate could be an intentional choice, leave it or explain the tradeoff.
+For a detailed pass or a contested edit, read references/tells.md for patterns and examples. Do not treat its vocabulary as banned words.
+For a review request, return the material findings and suggested edits. For an edit request, apply the changes and reread the affected passages for meaning and rhythm. Follow the requested output format; explain only significant edits, and omit a change log when the user asks for just the revised text.
+Installs
+286
+Repositoryelithrar/dotfiles
+GitHub Stars
+228
+First Seen
+Aug 12, 2026
+Security Audits
+Gen Agent Trust HubPass
+SocketPass
+SnykPass
+Browse
+- All skills
+- Official
+- Packs
+- Security audits
+Topics
+- React
+- Next.js
+- Design & UI
+- Mobile
+- Agent workflows
+- Databases
+- Testing
+- Marketing
+- All topics →
+Agents
+- Claude Code
+- Cursor
+- Codex
+- GitHub Copilot
+- Windsurf
+- Gemini
+- Cline
+- AMP
+- Antigravity
+- OpenClaw
+- All agents →
+Docs
+- Overview
+- CLI
+- Customize pages
+- API
+- FAQ
+Project
+- About
+- Contact
+- Privacy
+- Terms
+- GitHub
+Made with care by Vercel.Skills are open source on GitHub.

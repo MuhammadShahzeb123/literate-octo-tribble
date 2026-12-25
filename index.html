@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="dark light">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
+<title>Ephemeral Chat | Private chat with no saved history</title>
+<link rel="canonical" href="https://ephemeral.nexuslink.gg/">
+<link rel="alternate" type="text/markdown" href="./index.md">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ephemeral Chat">
+<meta property="og:title" content="Ephemeral Chat | Private chat with no saved history">
+<meta property="og:description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
+<meta property="og:url" content="https://ephemeral.nexuslink.gg/">
+<meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Ephemeral Chat | Private chat with no saved history">
+<meta name="twitter:description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
+<meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "https://ephemeral.nexuslink.gg/#webpage",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "name": "Ephemeral Chat | Private chat with no saved history",
+      "description": "Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.",
+      "inLanguage": "en",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-25",
+      "isPartOf": {
+        "@id": "https://ephemeral.nexuslink.gg/#website"
+      },
+      "about": {
+        "@id": "https://ephemeral.nexuslink.gg/#app"
+      },
+      "publisher": {
+        "@id": "https://nexuslink.gg/#organization"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://ephemeral.nexuslink.gg/#website",
+      "name": "Ephemeral Chat",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://nexuslink.gg/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://ephemeral.nexuslink.gg/#app",
+      "name": "Ephemeral Chat v3",
+      "url": "https://ephemeral.nexuslink.gg/",
+      "description": "Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.",
+      "applicationCategory": "CommunicationApplication",
+      "operatingSystem": "MacOS, Windows, Linux, Web",
+      "softwareVersion": "3.3.0",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-25",
+      "softwareRequirements": "Chromium desktop or mobile browser, or modern browser with WebCrypto and WebRTC",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      },
+      "featureList": [
+        "End-to-end encrypted, one-to-one browser rooms",
+        "60-digit safety code verification",
+        "No account or saved chat history",
+        "14 chat themes and a camouflage screen",
+        "Optional desktop launchers with SHA-256 update checks"
+      ],
+      "sameAs": [
+        "https://github.com/nexuslinkproductions/ephemeral-chat"
+      ],
+      "subjectOf": {
+        "@type": "WebPage",
+        "url": "https://nexuslink.gg/projects/ephemeral-chat/"
+      },
+      "creator": {
+        "@id": "https://nexuslink.gg/#organization"
+      },
+      "publisher": {
+        "@id": "https://nexuslink.gg/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://ephemeral.nexuslink.gg/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which browser should I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Chrome, Brave or Edge. Other browsers need WebCrypto and WebRTC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the invite relay see?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Encrypted setup data, held in memory for up to two minutes. It does not receive your messages."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I know I’m talking to the right person?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Call them and compare all 60 digits of the safety code. If the codes differ, stop and open a new room."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the app save my chat?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Messages stay in the tab's memory. Ending the room cannot erase screenshots, copied text or records your device makes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When does the app check for updates?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In the browser, when you choose Check for Updates. Desktop launchers check at start and verify the file with SHA-256."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://nexuslink.gg/#organization",
+      "name": "Nexus Link",
+      "url": "https://nexuslink.gg/",
+      "logo": "https://nexuslink.gg/logo-1200x512.png",
+      "email": "contact@nexuslink.gg",
+      "telephone": "+356 79974209",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "email": "contact@nexuslink.gg",
+        "telephone": "+356 79974209",
+        "availableLanguage": [
+          "English",
+          "German"
+        ]
+      },
+      "founder": [
+        {
+          "@type": "Person",
+          "name": "Marcel Spatz"
+        },
+        {
+          "@type": "Person",
+          "name": "Aleksejs Zuravlovs"
+        }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "Gozo",
+        "addressCountry": "MT"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 36.0444,
+        "longitude": 14.2512
+      },
+      "hasMap": "https://www.google.com/maps/search/?api=1&query=36.0444,14.2512",
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "Gozo"
+        },
+        {
+          "@type": "Country",
+          "name": "Malta"
+        },
+        "Worldwide"
+      ],
+      "sameAs": [
+        "https://www.facebook.com/nexuslink.gg",
+        "https://www.instagram.com/nexuslinkproductions/",
+        "https://x.com/_nexuslink",
+        "https://github.com/nexuslinkproductions",
+        "https://www.linkedin.com/company/nexus-link-gg/"
+      ]
+    }
+  ]
+}</script>
+<link rel="icon" type="image/svg+xml" href="./img/triquetra-icon.svg">
+<link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./polish.css"><link rel="stylesheet" href="./mobile-polish.css"><script defer src="./app.js"></script>
+<script defer src="./wire.js"></script>
+<script defer src="./polish.js"></script></head>
+<body>
+<svg class="icon-sprite" aria-hidden="true" width="0" height="0"><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"/> <path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"/> <path d="m9 15 6-6"/></symbol><symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/> <path d="m9 12 2 2 4-4"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/> <path d="M20.054 15.987H3.946"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8"/> <path d="m4 17 6-6-6-6"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"/> <path d="M12 18h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol><symbol id="i-user-round-x" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5"/> <path d="M2 21a8 8 0 0 1 11.531-7.18"/> <path d="m21.5 16.5-5 5"/> <circle cx="10" cy="8" r="5"/></symbol><symbol id="i-hash" viewBox="0 0 24 24"><line x1="4" x2="20" y1="9" y2="9"/> <line x1="4" x2="20" y1="15" y2="15"/> <line x1="10" x2="8" y1="3" y2="21"/> <line x1="16" x2="14" y1="3" y2="21"/></symbol><symbol id="i-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49"/> <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/> <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/> <path d="m2 2 20 20"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/> <path d="M16 3.128a4 4 0 0 1 0 7.744"/> <path d="M22 21v-2a4 4 0 0 0-3-3.87"/> <circle cx="9" cy="7" r="4"/></symbol><symbol id="i-qr-code" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1"/> <rect width="5" height="5" x="16" y="3" rx="1"/> <rect width="5" height="5" x="3" y="16" rx="1"/> <path d="M21 16h-3a2 2 0 0 0-2 2v3"/> <path d="M21 21v.01"/> <path d="M12 7v3a2 2 0 0 1-2 2H7"/> <path d="M3 12h.01"/> <path d="M12 3h.01"/> <path d="M12 16v.01"/> <path d="M16 12h1"/> <path d="M21 12v.01"/> <path d="M12 21v-1"/></symbol><symbol id="i-memory-stick" viewBox="0 0 24 24"><path d="M12 12v-2"/> <path d="M12 18v-2"/> <path d="M16 12v-2"/> <path d="M16 18v-2"/> <path d="M2 11h1.5"/> <path d="M20 18v-2"/> <path d="M20.5 11H22"/> <path d="M4 18v-2"/> <path d="M8 12v-2"/> <path d="M8 18v-2"/> <rect x="2" y="6" width="20" height="10" rx="2"/></symbol><symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/> <circle cx="12" cy="12" r="3"/></symbol><symbol id="i-radio-tower" viewBox="0 0 24 24"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/> <path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/> <circle cx="12" cy="9" r="2"/> <path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/> <path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/> <path d="M9.5 18h5"/> <path d="m8 22 4-11 4 11"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/> <path d="M12 7v5l4 2"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol></svg>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar" id="top">
+  <div class="container topbar-inner">
+    <a class="brand" href="#top" aria-label="Ephemeral Chat home">
+      <img class="brand-mark" src="./img/triquetra-icon.svg" alt="" width="28" height="28">
+      <span class="brand-name">Ephemeral Chat</span>
+    </a>
+
+    <nav class="nav-links" id="primaryNav" aria-label="Primary">
+      <a href="#how-it-works">How it works</a>
+      <a href="#platforms">Get the app</a>
+      <a href="#sovereign">Group rooms</a>
+      <a href="#security">Privacy</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Light mode">
+        <span class="mode-seg mode-seg-light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
+        <span class="mode-seg mode-seg-slate"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></span>
+      </button>
+      <a class="btn btn-secondary btn-sm" href="./app.html">Open a room</a>
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="primaryNav" aria-label="Menu">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero" aria-labelledby="hero-title">
+    <canvas class="hero-ambient" id="heroAmbient" aria-hidden="true"></canvas>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">Private chat.<br>No saved history.</h1>
+        <p class="hero-sub">Open a room. Send one invite. Your messages are encrypted before they leave your device.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="./app.html">Open a room</a>
+          <button class="btn btn-secondary" type="button" id="studioShortcut" aria-controls="appearanceStudio">Try the demo</button>
+        </div>
+      </div>
+
+      <div class="wire" id="wire" data-wire-state="idle" role="group" aria-labelledby="wireTitle">
+        <div class="wire-head">
+          <svg class="wire-lock" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="wire-shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"/><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M12 14.8v2.2"/></svg><h2 class="wire-title" id="wireTitle">Encrypt a message</h2>
+          <span class="wire-local">Runs only in this tab</span>
+        </div>
+        <div class="wire-row wire-plain">
+          <label class="wire-label" for="wireInput"><span><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>You type</span></label>
+          <input class="wire-input" id="wireInput" type="text" maxlength="80" autocomplete="off" spellcheck="false" value="Meet me at the door at six">
+        </div>
+        <div class="wire-row wire-sealed">
+          <div class="wire-label"><span><svg class="icon" aria-hidden="true"><use href="#i-radio-tower"/></svg>On the network</span><span id="wireSize"></span></div>
+          <code class="wire-cipher" id="wireCipher" aria-label="Ciphertext"></code>
+          <dl class="wire-meta">
+            <div><dt>Nonce</dt><dd id="wireNonce"></dd></div>
+            <div><dt>Tag</dt><dd id="wireTag"></dd></div>
+          </dl>
+        </div>
+        <div class="wire-row wire-open">
+          <span class="wire-label"><span><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>They read</span></span>
+          <p class="wire-peer" id="wirePeer"></p>
+        </div>
+        <div class="wire-foot">
+          <p class="wire-status" id="wireStatus" role="status"></p>
+          <button class="wire-burn" id="wireBurnBtn" type="button">Delete key</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+        <dl class="hero-stats" aria-label="Room at a glance">
+          <div class="hero-stat"><dt><svg class="icon" aria-hidden="true"><use href="#i-user-round-x"/></svg>Account</dt><dd>None</dd></div>
+          <div class="hero-stat"><dt><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Cipher</dt><dd>AES-256-GCM</dd></div>
+          <div class="hero-stat"><dt><svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg>Safety code</dt><dd>60 digits</dd></div>
+          <div class="hero-stat"><dt><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>Chat history</dt><dd>Not saved</dd></div>
+        </dl>
+    </div>
+
+    <div class="container studio-frame">
+      <details class="appearance-studio" id="appearanceStudio">
+        <summary><span class="studio-text"><strong>Demo room</strong><small>14 themes</small></span><span class="studio-plus" aria-hidden="true"></span></summary>
+        <div class="studio-body">
+      <div class="demo-instrument"><div class="sim-frame" id="simShell" data-sim-theme="mineral-dusk" data-sim-state="live" aria-label="Demo chat room">
+        <canvas class="sim-canvas" id="simCanvas" aria-hidden="true"></canvas>
+        <div class="sim-surface">
+          <div class="sim-header">
+            <div class="sim-room-id">
+              <span class="sim-dot" id="simStatusDot" aria-hidden="true"></span>
+              <span class="sim-room-label" id="simRoomLabel">Demo room 01</span>
+              <span class="sim-cipher-tag" id="simStateLabel">AES-256-GCM</span>
+            </div>
+            <div class="sim-telemetry" aria-live="polite">
+              <span id="simDiskStat">Local demo</span>
+              <span class="sim-sep" aria-hidden="true">/</span>
+              <span id="simMsgStat">2 messages</span>
+            </div>
+          </div>
+
+          <div class="sim-sas-drawer" id="simSasPanel" hidden>
+            <div class="sim-sas-head">
+              <strong>Sample safety code</strong>
+              <span class="sim-sas-status" id="simSasBadge">Sample only</span>
+            </div>
+            <code class="sim-sas-digits" id="simSasDigits">48291 07364 91528 60417 32895 14062 77319 85240 61903 24581 93047 56128</code>
+          </div>
+
+          <div class="sim-feed" id="simFeed" aria-live="polite" aria-label="Sample messages">
+            <article class="sim-msg sim-msg-peer">
+              <div class="sim-msg-meta">
+                <span>Peer</span>
+                <code>01</code>
+              </div>
+              <p>I’m here. Want to compare our safety codes?</p>
+            </article>
+            <article class="sim-msg sim-msg-self">
+              <div class="sim-msg-meta">
+                <span>You</span>
+                <code>02</code>
+              </div>
+              <p>They match. Let’s talk here.</p>
+            </article>
+          </div>
+
+          <div class="sim-burn-panel" id="simBurnPanel" hidden aria-live="assertive">
+            <div class="sim-burn-head">
+              <strong>Demo room closed</strong>
+              <span class="sim-burn-zero">Session ended</span>
+            </div>
+            <pre class="sim-zero-dump" aria-label="Preview ended">The demo has ended.</pre>
+            <button type="button" class="btn btn-primary btn-sm" id="simResetBtn">Restart demo</button>
+          </div>
+
+          <div class="sim-actions" id="simActions">
+            <button type="button" class="sim-act-btn sim-act-primary" id="simSendBtn">Send a message</button>
+            <button type="button" class="sim-act-btn" id="simVerifyBtn">Show safety code</button>
+            <button type="button" class="sim-act-btn sim-act-burn" id="simBurnBtn">Burn room</button>
+          </div>
+        </div>
+        <canvas class="sim-burn-fx" id="simBurnFx" aria-hidden="true"></canvas>
+      </div>
+    </div>
+          <div class="studio-side">
+            <div class="theme-strip-head">
+              <h2 id="appearance-title">Themes</h2>
+              <p class="theme-strip-active" aria-live="polite">Showing <strong id="themeActiveName">Mineral Dusk</strong></p>
+            </div>
+          <div class="theme-chip-row" id="themeChipRow" role="group" aria-label="Chat themes">
+            <button type="button" class="theme-chip is-selected" data-theme-pick="mineral-dusk" data-theme-name="Mineral Dusk" aria-pressed="true"><span class="swatch-chip sw-mineral-dusk" aria-hidden="true"></span><span>Mineral Dusk</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="matrix-rain" data-theme-name="Matrix Rain" aria-pressed="false"><span class="swatch-chip sw-matrix-rain" aria-hidden="true"></span><span>Matrix Rain</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="demon-ember" data-theme-name="Demon Ember" aria-pressed="false"><span class="swatch-chip sw-demon-ember" aria-hidden="true"></span><span>Demon Ember</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="water-breathing" data-theme-name="Water Breathing" aria-pressed="false"><span class="swatch-chip sw-water-breathing" aria-hidden="true"></span><span>Water Breathing</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="tactical-cs" data-theme-name="Tactical Radar" aria-pressed="false"><span class="swatch-chip sw-tactical-cs" aria-hidden="true"></span><span>Tactical Radar</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="blade-rain" data-theme-name="Blade Rain" aria-pressed="false"><span class="swatch-chip sw-blade-rain" aria-hidden="true"></span><span>Blade Rain</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="nordic-aurora" data-theme-name="Nordic Aurora" aria-pressed="false"><span class="swatch-chip sw-nordic-aurora" aria-hidden="true"></span><span>Nordic Aurora</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="ocean-sonar" data-theme-name="Ocean Sonar" aria-pressed="false"><span class="swatch-chip sw-ocean-sonar" aria-hidden="true"></span><span>Ocean Sonar</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="amber-crt" data-theme-name="Amber CRT" aria-pressed="false"><span class="swatch-chip sw-amber-crt" aria-hidden="true"></span><span>Amber CRT</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="monaco-espresso" data-theme-name="Monaco Espresso" aria-pressed="false"><span class="swatch-chip sw-monaco-espresso" aria-hidden="true"></span><span>Monaco Espresso</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="stealth-mono" data-theme-name="Stealth Mono" aria-pressed="false"><span class="swatch-chip sw-stealth-mono" aria-hidden="true"></span><span>Stealth Mono</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="limestone-paper" data-theme-name="Limestone Paper" aria-pressed="false"><span class="swatch-chip sw-limestone-paper" aria-hidden="true"></span><span>Limestone Paper</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="solarized-sand" data-theme-name="Solarized Sand" aria-pressed="false"><span class="swatch-chip sw-solarized-sand" aria-hidden="true"></span><span>Solarized Sand</span></button>
+            <button type="button" class="theme-chip" data-theme-pick="swiss-ivory" data-theme-name="Swiss Ivory" aria-pressed="false"><span class="swatch-chip sw-swiss-ivory" aria-hidden="true"></span><span>Swiss Ivory</span></button>
+          </div>
+            <div class="panic-mini" id="theaterStage" data-panic="off" role="group" aria-label="Hide the room demo">
+              <div class="panic-mini-head">
+                <div class="panic-mini-id">
+                  <span class="panic-dot" aria-hidden="true"></span>
+                  <span class="panic-room-label">Demo room</span>
+                  <span class="panic-status-tag" id="theaterActiveTag">AES-256-GCM</span>
+                </div>
+                <button type="button" class="panic-mini-btn" id="theaterPanicBtn" aria-pressed="false">Hide the room (Esc twice)</button>
+              </div>
+              <div class="panic-mini-body" id="theaterRoomView">
+                <p class="panic-mini-copy">Press Esc twice to swap the chat for plain notes. The room stays open.</p>
+              </div>
+              <div class="panic-mini-decoy" id="theaterDecoyView" hidden aria-live="polite">
+                <div class="panic-decoy-head">
+                  <strong>Release Changelog v3.4.2</strong>
+                  <span>Build notes</span>
+                </div>
+                <p class="panic-decoy-line">Lockfile checksums verified. No warnings.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+
+  <section class="section" id="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="how-title" data-cipher-heading>How it works</h2>
+        <p class="section-lead">Four steps, from new keys to a closed room.</p>
+      </div>
+
+      <div class="lifecycle-track" id="lifecycleTrack">
+        <div class="lifecycle-sticky" id="lifecycleSticky">
+          <div class="lifecycle-stage" id="lifecycleStage" data-stage="0">
+            <div class="vault-stage">
+              <div class="vault-view">
+                <canvas class="vault-canvas" id="lifecycleCanvas" role="img" aria-label="Animation of a room: two browsers make keys, exchange encrypted packets, match a 60-digit safety code, then delete the keys"></canvas>
+              </div>
+
+              <div class="vault-rail" role="group" aria-label="Room steps">
+                <button type="button" class="vault-tab" data-stage-pick="0" aria-pressed="true">Open</button>
+                <button type="button" class="vault-tab" data-stage-pick="1" aria-pressed="false">Invite</button>
+                <button type="button" class="vault-tab" data-stage-pick="2" aria-pressed="false">Verify</button>
+                <button type="button" class="vault-tab" data-stage-pick="3" aria-pressed="false">End</button>
+              </div>
+            </div>
+
+            <div class="lifecycle-chapters">
+              <article class="chapter-card" data-stage-card="0" data-active="true">
+                <h3><button type="button" class="chapter-hit" data-stage-pick="0" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</button></h3>
+                <p>Your browser makes new keys. No phone number, no account.</p>
+              </article>
+              <article class="chapter-card" data-stage-card="1" data-active="false">
+                <h3><button type="button" class="chapter-hit" data-stage-pick="1" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite the other person</button></h3>
+                <p>Send one invite. The relay holds the encrypted setup data for up to 2 minutes.</p>
+              </article>
+              <article class="chapter-card" data-stage-card="2" data-active="false">
+                <h3><button type="button" class="chapter-hit" data-stage-pick="2" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare your safety codes</button></h3>
+                <p>Read all 60 digits to each other on a call. If any differ, stop and open a new room.</p>
+              </article>
+              <article class="chapter-card" data-stage-card="3" data-active="false">
+                <h3><button type="button" class="chapter-hit" data-stage-pick="3" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</button></h3>
+                <p>Choose Burn Room. The session ends and the app keeps no history. Screenshots stay.</p>
+              </article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="platforms" aria-labelledby="platforms-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="platforms-title" data-cipher-heading>Get the app</h2>
+        <p class="section-lead">It runs in your browser. Desktop launchers open it in its own window.</p>
+      </div>
+
+      <div class="platform-hub cinema-aperture" data-reveal>
+        <div class="platform-tabs" role="tablist" aria-label="Platforms">
+          <button type="button" class="platform-tab is-active" role="tab" id="tab-web" aria-selected="true" aria-controls="panel-web"><svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg>Browser</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-macos" aria-selected="false" aria-controls="panel-macos"><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>macOS</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-windows" aria-selected="false" aria-controls="panel-windows"><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>Windows</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>Linux</button>
+          <button type="button" class="platform-tab" role="tab" id="tab-mobile" aria-selected="false" aria-controls="panel-mobile"><svg class="icon" aria-hidden="true"><use href="#i-smartphone"/></svg>Mobile</button>
+        </div>
+
+        <div class="platform-panels">
+          <div class="platform-panel" id="panel-web" role="tabpanel" aria-labelledby="tab-web">
+            <div class="panel-top">
+              <div>
+                <h3>Browser</h3>
+                <p>Nothing to install. Tested mainly in Chrome, Brave and Edge.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-secondary" href="./app.html">Open a room</a>
+                <a class="btn btn-ghost" href="./downloads/ephemeral-chat-client.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download ZIP</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Check the file</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-web">Copy</button>
+              </div>
+              <pre><code id="cmd-web">shasum -a 256 ephemeral-chat-v3.html</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>macOS · Intel and Apple silicon</h3>
+                <p>Checks the file, then opens a separate Chromium window with extensions off.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-secondary" href="./downloads/ephemeral-chat-client.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download ZIP</a>
+                <a class="btn btn-ghost" href="./app.html">Open a room</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Run in Terminal</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-macos">Copy</button>
+              </div>
+              <pre><code id="cmd-macos">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Windows · PowerShell 5.1 or later</h3>
+                <p>Adds desktop and Start menu shortcuts. Checks the file, then opens a separate Chromium window.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-secondary" href="./downloads/ephemeral-chat-client.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download ZIP</a>
+                <a class="btn btn-ghost" href="./app.html">Open a room</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Run in PowerShell</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-windows">Copy</button>
+              </div>
+              <pre><code id="cmd-windows">irm https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/03-build/output/icon/install-windows.ps1 | iex</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Linux · x86_64 and arm64</h3>
+                <p>Keeps a local copy, verifies updates with SHA-256 and opens it in Chromium.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-secondary" href="./downloads/ephemeral-chat-client.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download ZIP</a>
+                <a class="btn btn-ghost" href="./app.html">Open a room</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Run in a terminal</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-linux">Copy</button>
+              </div>
+              <pre><code id="cmd-linux">d="$HOME/.local/share/ephemeral-chat"; mkdir -p "$d" &amp;&amp; curl -fsSL -o "$d/launch-and-update.sh" https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/scripts/launch-and-update.sh &amp;&amp; bash "$d/launch-and-update.sh"</code></pre>
+            </div>
+          </div>
+
+          <div class="platform-panel" id="panel-mobile" role="tabpanel" aria-labelledby="tab-mobile" hidden>
+            <div class="panel-top">
+              <div>
+                <h3>Mobile</h3>
+                <p>Open a room in your mobile browser. To host your own copy, download the ZIP.</p>
+              </div>
+              <div class="panel-actions">
+                <a class="btn btn-secondary" href="./app.html">Open a room</a>
+                <a class="btn btn-ghost" href="./downloads/ephemeral-chat-client.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download ZIP</a>
+              </div>
+            </div>
+            <div class="cmd-box">
+              <div class="cmd-head">
+                <span>Desktop launcher, no update check</span>
+                <button type="button" class="copy-btn" data-copy-target="cmd-mobile">Copy</button>
+              </div>
+              <pre><code id="cmd-mobile">EPHEMERAL_OFFLINE=1 ./scripts/launch-and-update.sh</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="update-truth-grid">
+        <article class="truth-card" data-reveal data-reveal-delay="1">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg>Browser updates</h3>
+          <p>Choose Check for Updates. The app checks the SHA-256 digest before it offers the file.</p>
+        </article>
+        <article class="truth-card" data-reveal data-reveal-delay="2">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-laptop"/></svg>Desktop updates</h3>
+          <p>Launchers check at start and can use the cached app offline. EPHEMERAL_OFFLINE=1 skips the check.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="bg" data-accent="mint" aria-hidden="true"></canvas>
+
+  <section class="section" id="sovereign" aria-labelledby="sovereign-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="sovereign-title" data-cipher-heading>Group rooms</h2>
+        <p class="section-lead">In preview, for 3 to 16 people. Public rooms are one-to-one.</p>
+      </div>
+
+      <div class="sovereign-grid">
+        <figure class="sovereign-visual cinema-aperture" data-reveal>
+          <svg class="sovereign-svg" viewBox="0 0 540 340" role="img" aria-label="Diagram of group members connected directly to each other">
+            <defs>
+              <radialGradient id="meshCenterFade" cx="50%" cy="50%" r="50%">
+                <stop class="mesh-stop" offset="0%" stop-opacity="0.96"/>
+                <stop class="mesh-stop" offset="68%" stop-opacity="0.84"/>
+                <stop class="mesh-stop" offset="100%" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <rect class="mesh-frame" x="8" y="8" width="524" height="324" rx="16" stroke-width="1.5"/>
+
+            <!-- Direct full-mesh peer-to-peer WebRTC chords (zero central server box) -->
+            <g class="mesh-chords" stroke-opacity="0.34" stroke-width="1.4">
+              <line x1="270" y1="56" x2="426" y2="228"/>
+              <line x1="270" y1="56" x2="270" y2="284"/>
+              <line x1="270" y1="56" x2="114" y2="228"/>
+              <line x1="426" y1="112" x2="270" y2="284"/>
+              <line x1="426" y1="112" x2="114" y2="228"/>
+              <line x1="426" y1="112" x2="114" y2="112"/>
+              <line x1="426" y1="228" x2="114" y2="228"/>
+              <line x1="426" y1="228" x2="114" y2="112"/>
+              <line x1="270" y1="284" x2="114" y2="112"/>
+            </g>
+
+            <!-- Outer encrypted peer ring -->
+            <polygon class="mesh-ring" points="270,56 426,112 426,228 270,284 114,228 114,112" fill="none" stroke-opacity="0.72" stroke-width="1.75" stroke-dasharray="6 5"/>
+
+            <!-- Encrypted frames in flight along the direct links -->
+            <g class="mesh-packets" stroke-width="6">
+              <line pathLength="100" x1="270" y1="56" x2="426" y2="228"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="426" y1="112" x2="114" y2="112"/>
+              <line pathLength="100" x1="270" y1="284" x2="114" y2="112"/>
+              <line pathLength="100" x1="426" y1="228" x2="114" y2="228"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="270" y1="56" x2="114" y2="228"/>
+              <line pathLength="100" x1="426" y1="112" x2="270" y2="284"/>
+              <line class="mesh-packet-alt" pathLength="100" x1="270" y1="56" x2="426" y2="112"/>
+              <line pathLength="100" x1="114" y1="228" x2="270" y2="284"/>
+            </g>
+
+            <!-- Open center topology caption (no central server node) -->
+            <ellipse cx="270" cy="170" rx="108" ry="44" fill="url(#meshCenterFade)"/>
+            <text class="mesh-title" x="270" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="700">Direct links</text>
+            <text class="mesh-subtitle" x="270" y="187" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14">3 to 16 people</text>
+
+            <g class="mesh-nodes" stroke-width="1.5">
+              <rect x="216" y="28" width="108" height="36" rx="8"/>
+              <rect x="380" y="94" width="118" height="36" rx="8"/>
+              <rect x="380" y="210" width="118" height="36" rx="8"/>
+              <rect x="216" y="276" width="108" height="36" rx="8"/>
+              <rect x="42" y="210" width="118" height="36" rx="8"/>
+              <rect x="42" y="94" width="118" height="36" rx="8"/>
+            </g>
+
+            <g class="mesh-labels" font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+              <text x="270" y="51">Peer 1</text>
+              <text x="439" y="117">Peer 2</text>
+              <text x="439" y="233">Peer 3</text>
+              <text x="270" y="299">Peer 4</text>
+              <text x="101" y="233">Peer 5</text>
+              <text x="101" y="117">Peer 6</text>
+            </g>
+          </svg>
+        </figure>
+
+        <div class="sovereign-copy" data-reveal data-reveal-delay="1">
+          <ul class="sovereign-list">
+            <li>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Direct connections</h3>
+              <p>Members' browsers connect to each other. There is no central chat history.</p>
+            </li>
+            <li>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-qr-code"/></svg>Invite only</h3>
+              <p>Pair with a QR code or a private signaling service.</p>
+            </li>
+            <li>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg>One shared code</h3>
+              <p>Members compare a 60-digit group code. Passkeys are optional.</p>
+            </li>
+            <li>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-memory-stick"/></svg>Keys in memory</h3>
+              <p>Browsers hold group keys in memory for the session.</p>
+            </li>
+          </ul>
+          <div class="sovereign-cta">
+            <a class="btn btn-secondary" href="https://nexuslink.gg/contact/" target="_blank" rel="noopener">Request access</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <section class="section" id="security" aria-labelledby="security-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <h2 id="security-title" data-cipher-heading>Privacy</h2>
+        <p class="section-lead">It can't stop screenshots or protect a compromised device.</p>
+      </div>
+
+      <div class="table-wrap cinema-aperture" role="region" aria-label="Privacy and limits" tabindex="0" data-reveal>
+        <table class="compare-table">
+          <thead><tr><th scope="col">Feature</th><th scope="col" class="col-featured">What it does</th><th scope="col">Limit</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Messages</th><td data-label="What it does" class="col-featured">Encrypted between the two of you.</td><td data-label="Limit">The other person can still copy what they receive.</td></tr>
+            <tr><th scope="row"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Safety code</th><td data-label="What it does" class="col-featured">Shows if someone is between you. Compare all 60 digits on a call.</td><td data-label="Limit">If the codes differ, stop and open a new room.</td></tr>
+            <tr><th scope="row"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>Ending the room</th><td data-label="What it does" class="col-featured">Ends the session. The app keeps no chat history.</td><td data-label="Limit">Screenshots and device records stay.</td></tr>
+            <tr><th scope="row"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg>Hide the room</th><td data-label="What it does" class="col-featured">Press Esc twice to show a neutral screen.</td><td data-label="Limit">Hiding the room does not end it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="spec-details">
+        <summary>Specification</summary>
+        <div class="table-wrap" role="region" aria-label="Technical specification" tabindex="0">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Specification</th>
+              <th scope="col" class="col-featured">Value</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Saved chat history</th>
+              <td data-label="Value" class="col-featured">Not saved by the app</td>
+              <td data-label="Notes">Messages stay in session memory, not a saved conversation database</td>
+            </tr>
+            <tr>
+              <th scope="row">Keys and cipher</th>
+              <td data-label="Value" class="col-featured">X25519 (256-bit) + AES-256-GCM</td>
+              <td data-label="Notes">ECDH P-256 fallback via native WebCrypto API</td>
+            </tr>
+            <tr>
+              <th scope="row">Verification</th>
+              <td data-label="Value" class="col-featured">60-digit code + 6-character SPAKE2+</td>
+              <td data-label="Notes">Shared session key digest plus P-256 blind pairing</td>
+            </tr>
+            <tr>
+              <th scope="row">Relay memory</th>
+              <td data-label="Value" class="col-featured">Up to 120 seconds in memory</td>
+              <td data-label="Notes">Rust relay-rs WebSocket signaling with Trickle ICE</td>
+            </tr>
+            <tr>
+              <th scope="row">WASM packet framing</th>
+              <td data-label="Value" class="col-featured">8,310 bytes (SIMD128)</td>
+              <td data-label="Notes">eph_frame.wasm with a JS fallback</td>
+            </tr>
+            <tr>
+              <th scope="row">Group preview capacity</th>
+              <td data-label="Value" class="col-featured">3 to 16 participants (preview)</td>
+              <td data-label="Notes">Direct browser-to-browser WebRTC full-mesh transport</td>
+            </tr>
+            <tr>
+              <th scope="row">Release and update check</th>
+              <td data-label="Value" class="col-featured">v3.3.0 (2026-12-25)</td>
+              <td data-label="Notes">SHA-256 digest verified against commit-pinned latest.json</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </details>
+
+      <div class="bench-card cinema-aperture" id="cryptoBench" data-reveal>
+        <div class="bench-top">
+          <div>
+            <h3>Test this browser</h3>
+            <p>Runs key agreement and encryption in this tab. The storage check covers Ephemeral entries in local storage only.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="runBenchBtn">Run test</button>
+        </div>
+
+        <dl class="bench-results" id="benchResults" aria-live="polite">
+          <div class="bench-metric">
+            <dt>Key agreement</dt>
+            <dd id="benchKey">Not run</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>Encrypt and decrypt</dt>
+            <dd id="benchAes">Not run</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>Local storage</dt>
+            <dd id="benchDisk">Not run</dd>
+          </div>
+          <div class="bench-metric">
+            <dt>Time</dt>
+            <dd id="benchTime">Not run</dd>
+          </div>
+        </dl>
+        <div class="bench-sas-bar" id="benchSasWrap" hidden>
+          <span>Sample 60-digit code</span>
+          <code id="benchSasCode"></code>
+        </div>
+      </div>
+
+      <div class="faq-block" aria-labelledby="faq-title" data-reveal>
+        <h3 id="faq-title">Questions</h3>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Which browser should I use?</summary>
+            <p>Chrome, Brave or Edge. Other browsers need WebCrypto and WebRTC.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does the invite relay see?</summary>
+            <p>Encrypted setup data, held in memory for up to two minutes. It does not receive your messages.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I know I’m talking to the right person?</summary>
+            <p>Call them and compare all 60 digits of the safety code. If the codes differ, stop and open a new room.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Does the app save my chat?</summary>
+            <p>No. Messages stay in the tab's memory. Ending the room cannot erase screenshots, copied text or records your device makes.</p>
+          </details>
+          <details class="faq-item">
+            <summary>When does the app check for updates?</summary>
+            <p>In the browser, when you choose Check for Updates. Desktop launchers check at start and verify the file with SHA-256.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <canvas class="px-scroll-bridge" data-from="bg" data-to="footer" data-accent="crimson" aria-hidden="true"></canvas>
+</main>
+
+<aside class="chapter-dock" id="chapterDock" aria-label="Page sections">
+  <div class="chapter-dock-panel" id="chapterDockPanel">
+    <button type="button" class="dock-jump" data-dock-jump="hero" data-dock-name="Overview" aria-current="true">Overview</button>
+    <button type="button" class="dock-jump" data-dock-jump="how-it-works" data-dock-name="How it works" aria-current="false">How it works</button>
+    <button type="button" class="dock-jump" data-dock-jump="platforms" data-dock-name="Get the app" aria-current="false">Get the app</button>
+    <button type="button" class="dock-jump" data-dock-jump="sovereign" data-dock-name="Group rooms" aria-current="false">Group rooms</button>
+    <button type="button" class="dock-jump" data-dock-jump="security" data-dock-name="Privacy" aria-current="false">Privacy</button>
+    <a class="btn btn-primary btn-sm dock-launch" href="./app.html">Open a room</a>
+  </div>
+  <div class="chapter-dock-pill">
+    <span class="dock-ram"><span class="dock-dot" aria-hidden="true"></span> Room guide</span>
+    <span class="dock-chapter">
+      <svg class="dock-ring" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <circle class="ring-base" cx="12" cy="12" r="9"/>
+        <circle class="ring-arc" id="dockRingArc" cx="12" cy="12" r="9" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" transform="rotate(-90 12 12)"/>
+      </svg>
+      <span class="dock-label" id="dockLabel">Overview</span>
+    </span>
+    <a class="btn btn-primary dock-cta" href="./app.html">Open a room</a>
+    <button type="button" class="dock-toggle" id="dockToggle" aria-expanded="false" aria-controls="chapterDockPanel">Sections
+      <svg class="dock-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+</aside>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-signature">Built by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a> in Gozo, Malta. Founders: Marcel Spatz and Aleksejs Zuravlovs. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a> | Mon-Fri 09:00-18:00 CET | <a href="https://www.google.com/maps/search/?api=1&amp;query=36.0444,14.2512" rel="noopener">Gozo Map</a></p>
+  </div>
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <img class="brand-mark" src="./img/triquetra-icon.svg" alt="" width="26" height="26">
+        <span class="brand-name">Ephemeral Chat</span>
+      </div>
+      <p>Private browser rooms with no saved chat history.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Product</h4>
+      <ul>
+        <li><a href="./app.html">Open a room</a></li>
+        <li><a href="./downloads/ephemeral-chat-client.zip" download>Download ZIP</a></li>
+        <li><a href="https://github.com/nexuslinkproductions/ephemeral-chat" rel="noopener">GitHub</a></li>
+        <li><a href="./llms.txt">llms.txt</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Nexus Link</h4>
+      <ul>
+        <li><a href="https://nexuslink.gg/" rel="noopener">Website</a></li>
+        <li><a href="https://nexuslink.gg/projects/ephemeral-chat/" rel="noopener">Case study</a></li>
+        <li><a href="https://nexuslink.gg/services/" rel="noopener">Services</a></li>
+        <li><a href="https://nexuslink.gg/contact/" rel="noopener">Request group access</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>More projects</h4>
+      <ul>
+        <li><a href="https://www.maltakings.com/" rel="noopener">Malta Kings</a></li>
+        <li><a href="https://toolticker.tools/" rel="noopener">ToolTicker</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-25</span>
+    <span>No account. No saved chat history.</span>
+  </div>
+</footer>
+</body>
+</html>

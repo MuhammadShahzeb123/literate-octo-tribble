@@ -1,0 +1,8 @@
+canvas top 135
+mid 1
+paused off screen 1
+canvas top 135
+resumes 1
+tapped 2
+stays 2
+errors []

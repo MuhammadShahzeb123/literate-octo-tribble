@@ -1,0 +1,11 @@
+# Ephemeral Chat
+
+> Private browser chat without an account or saved conversation history. The public room is for two people.
+
+- [Open a private room](./app.html)
+- [How it works and privacy limits](./index.md)
+- [Full text overview](./llms-full.txt)
+- [Desktop launchers and client source](https://github.com/nexuslinkproductions/ephemeral-chat)
+- [Group preview inquiries](https://nexuslink.gg/contact/)
+
+Both participants should compare the 60-digit safety code over a separate trusted channel. Ending the room does not erase screenshots, copied messages or records made by a device.

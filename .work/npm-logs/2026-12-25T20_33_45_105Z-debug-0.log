@@ -1,0 +1,24 @@
+0 verbose cli /home/shahzeb/Applications/Harness/runtime/node_modules/node-linux-x64/bin/node /usr/share/nodejs/npm/bin/npm-cli.js
+1 info using npm@12.2.2
+2 info using node@v24.24.0
+3 silly config load:file:/usr/share/nodejs/npm/npmrc
+4 silly config load:file:/home/shahzeb/Desktop/Code/ephemeral-chat-website/.npmrc
+5 silly config load:file:/home/shahzeb/.npmrc
+6 silly config load:file:/etc/npmrc
+7 verbose title npm exec modern-web-guidance@latest retrieve navbar
+8 verbose argv "exec" "--yes" "--" "modern-web-guidance@latest" "retrieve" "navbar"
+9 verbose logfile logs-max:10 dir:/home/shahzeb/Desktop/Code/ephemeral-chat-website/.work/npm-logs/2026-12-25T20_33_45_105Z-
+10 verbose logfile /home/shahzeb/Desktop/Code/ephemeral-chat-website/.work/npm-logs/2026-12-25T20_33_45_105Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+13 http fetch GET 200 https://registry.npmjs.org/modern-web-guidance 411ms (cache revalidated)
+14 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+15 silly packumentCache heap:2348810240 maxSize:587202560 maxEntrySize:293601280
+16 notice run npx
+17 notice run 'modern-web-guidance' retrieve navbar
+18 verbose cwd /home/shahzeb/Desktop/Code/ephemeral-chat-website
+19 verbose os Linux 7.1.5+kali-amd64
+20 verbose node v24.24.0
+21 verbose npm  v12.2.2
+22 verbose exit 0
+23 info ok

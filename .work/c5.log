@@ -1,0 +1,31 @@
+== wire
+state delivered
+new ciphertext on replay True
+typed delivered True
+burned burned '' Key deleted. It can't be opened.
+new key True
+bench X25519 OK | Verified (40 B frame) | No matching entries | 1.0 ms
+wire errors []
+== misc
+reduced delivered
+misc errors []
+== widths
+320 overflow 0 small targets platform-tab is-active:43,platform-tab:43,platform-tab:43,platform-tab:43,platform-tab:43,btn btn-secondary:44,btn btn-ghost:44,btn btn-secondary:44
+360 overflow 0 small targets platform-tab is-active:43,platform-tab:43,platform-tab:43,platform-tab:43,platform-tab:43,btn btn-secondary:44,btn btn-ghost:44,btn btn-secondary:43
+430 overflow 0 small targets platform-tab is-active:43,platform-tab:43,platform-tab:43,platform-tab:43,platform-tab:43,btn btn-secondary:44,btn btn-ghost:44,btn btn-secondary:43
+768 overflow 0 small targets platform-tab is-active:43,platform-tab:43,platform-tab:43,platform-tab:43,platform-tab:43,btn btn-secondary:43,btn btn-ghost:43,copy-btn:44,btn btn-secondary:43
+901 overflow 0 small targets theme-mode-toggle:36,btn btn-secondary btn-sm:36,btn btn-primary:40,btn btn-secondary:40,wire-burn:36,sim-act-btn sim-act-primary:36,sim-act-btn:36,sim-act-btn sim-act-burn:36,theme-chip is-selected:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,panic-mini-btn:36,vault-tab:34,vault-tab:34,vault-tab:34,vault-tab:34,platform-tab is-active:33,platform-tab:33,platform-tab:33,platform-tab:33,platform-tab:33,btn btn-secondary:35,btn btn-ghost:35,copy-btn:32,btn btn-secondary:36,btn btn-secondary:35
+1024 overflow 0 small targets theme-mode-toggle:36,btn btn-secondary btn-sm:36,btn btn-primary:40,btn btn-secondary:40,wire-burn:36,sim-act-btn sim-act-primary:36,sim-act-btn:36,sim-act-btn sim-act-burn:36,theme-chip is-selected:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,theme-chip:34,panic-mini-btn:36,platform-tab is-active:33,platform-tab:33,platform-tab:33,platform-tab:33,platform-tab:33,btn btn-secondary:35,btn btn-ghost:35,copy-btn:32,btn btn-secondary:36,btn btn-secondary:35
+app 320 0
+app 768 0
+widths errors []
+== room
+invite True
+reply True Reply ready. Send it back.
+verify stage True True 
+codes equal True 983719531779020887213103587639708468159602509752826645252696
+live True True
+delivered True
+delivered True
+errors b []
+room errors []

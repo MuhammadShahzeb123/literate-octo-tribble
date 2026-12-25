@@ -1,0 +1,7 @@
+state delivered
+new ciphertext on replay True
+typed delivered True
+burned burned '' Key deleted. It can't be opened.
+new key True
+bench X25519 OK | Verified (40 B frame) | No matching entries | 1.0 ms
+wire errors []

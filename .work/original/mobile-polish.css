@@ -1,0 +1,88 @@
+/* Responsive launch polish. Retains the live theme tokens and all product controls. */
+@media (max-width: 900px) {
+  .nav-links.is-open {
+    top: 100%;
+    max-height: calc(100vh - var(--bar));
+    max-height: calc(100dvh - var(--bar) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .nav-links a { display: flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .topbar .nav-toggle { width: 44px; height: 44px; }
+  .topbar .theme-mode-toggle, .sim-theme-btn, .theme-chip, .vault-tab,
+  .panic-mini-btn, .copy-btn, .chapter-hit, .dock-jump { min-height: 44px; }
+  .section, .hero, .site-footer { scroll-margin-top: 10px; }
+  .container { padding-inline-start: max(16px, env(safe-area-inset-left)); padding-inline-end: max(16px, env(safe-area-inset-right)); }
+  .hero-grid { gap: 26px; }
+  .hero-copy { gap: 18px; }
+  .hero-cta-row { gap: 10px; }
+  .hero-cta-row .btn, .panel-actions .btn, .bench-top .btn, .sovereign-cta .btn { white-space: normal; text-align: center; line-height: 1.35; }
+  .hero-stats { gap: 7px; padding-top: 13px; }
+  .hero-stat { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; }
+  .hero-stat dt, .hero-stat dd { margin: 0; }
+  .hero-stat dd { font-size: .875rem; }
+  .sim-frame, .platform-hub, .platform-panel, .panel-top, .cmd-box, .theme-strip, .lifecycle-stage,
+  .bench-card, .bench-top, .bench-results, .sovereign-copy, .sovereign-visual, .table-wrap { min-width: 0; }
+  .sim-surface { padding: 14px; gap: 12px; min-height: 0; }
+  .sim-theme-bar { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+  .sim-theme-btn { white-space: normal; overflow-wrap: anywhere; padding-inline: 6px; }
+  .sim-actions { gap: 8px; }
+  .sim-header, .sim-msg-meta, .cmd-head, .bench-sas-bar { flex-wrap: wrap; }
+  .sim-room-id { flex-wrap: wrap; gap: 6px 8px; }
+  .sim-msg-self { margin-left: 12px; }
+  .sim-msg-peer { margin-right: 12px; }
+  .sim-sas-digits, .bench-sas-bar code { overflow-wrap: anywhere; }
+  .sim-sas-drawer, .sim-burn-panel { padding: 12px; }
+  .platform-panels { padding-inline: 10px; }
+  .platform-tabs { gap: 4px; }
+  .platform-tab { padding-inline: 12px; }
+  .cmd-box pre { max-width: 100%; }
+  .chapter-hit { text-align: start; }
+  .theme-strip a, .footer-col a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-col ul { gap: 0; }
+  .chapter-dock-panel { max-height: calc(100vh - var(--bar) - 84px); max-height: calc(100dvh - var(--bar) - 84px); overflow-y: auto; }
+}
+@media (max-width: 370px) {
+  .topbar-inner, .brand, .topbar-actions { gap: 6px; }
+  /* In one-button mode the visible label is the active theme, not another destination. */
+  .theme-mode-toggle[aria-pressed="false"] .mode-seg-light,
+  .theme-mode-toggle[aria-pressed="true"] .mode-seg-slate { display: none; }
+  .theme-mode-toggle { min-width: 54px; justify-content: center; }
+  .brand-name { font-size: 15px; }
+  .vault-rail { gap: 4px; padding: 6px; }
+  .vault-tab { padding-inline: 3px; overflow-wrap: anywhere; }
+  .theme-strip, .truth-card, .bench-card { padding: 15px; }
+}
+@media (max-width: 900px) and (pointer: coarse) {
+  .theme-chip, .sim-theme-btn, .chapter-hit, .copy-btn, .vault-tab { min-height: 44px; }
+  .topbar, .chapter-dock-pill, .chapter-dock-panel {
+    background-color: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within, html { scroll-behavior: auto; }
+}
+
+/* The studio layout sets its own margins; one mobile gutter, not a second inset. */
+@media (max-width: 560px) {
+  .hero-grid, .studio-frame { width: 100%; }
+  .hero-copy:has(.eyebrow) { gap: 0; }
+  .hero-copy:has(.eyebrow) h1 { margin: 16px 0; }
+  .hero-copy:has(.eyebrow) .hero-cta-row { width: 100%; }
+  .hero-inline-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .hero-copy:has(.eyebrow) .hero-stats { grid-template-columns: minmax(0,1fr); margin-top: 10px; }
+  .hero-copy:has(.eyebrow) .hero-stat dt { font-size: .68rem; }
+  .hero-copy:has(.eyebrow) .hero-stat dd { font-size: .8rem; }
+  .room-tools { flex-wrap: wrap; gap: 7px; }
+  .room-mode, .studio-shortcut { font-size: .74rem; }
+  .studio-shortcut, .sim-act-btn { min-height: 44px; }
+  .appearance-studio > summary { gap: 9px; }
+  /* Primary navigation remains sticky. Keep the second chapter menu available without
+     covering a button, message, or line of copy on a short phone. */
+  .chapter-dock { position: relative; bottom: auto; margin: 20px 0; }
+}
