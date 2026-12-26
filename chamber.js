@@ -1,15 +1,17 @@
 /* "How it works": one continuous 3D shot of a room, from first key to burn.
- * Every frame is a pure function of the clock, so steps, pause and replay need no state.
+ * The story is a pure function of the clock, and how.js ties the clock to scrolling, so it runs
+ * both ways at any speed. A second, wall-clock time only drives idle motion.
  * The message frames are sealed with real AES-256-GCM in this tab. Nothing is sent or stored.
  * Strict CSP safe: no inline styles, no eval, no network beyond ./vendor/three.min.js.
  */
 import * as T from './vendor/three.min.js';
 
-export const ACTS = [0, 9.5, 22.5, 34, 48];
+// Where the story is after each step has scrolled past. Pairs of [steps scrolled, clock].
+export const TRACK = [[-0.6, 0.9], [0, 2.4], [0.3, 4.7], [0.55, 6.2], [0.75, 7.6], [1, 9.6], [1.3, 13.4], [1.55, 15.6], [1.8, 18.9], [2, 21.6], [2.2, 25.0], [2.4, 27.0], [2.8, 31.2], [3, 33.6], [3.2, 36.0], [3.4, 38.6], [3.62, 40.4], [3.8, 43.0], [4, 47.4], [4.2, 49.2], [4.42, 51.2], [4.6, 53.4], [4.7, 54.8], [4.73, 56.3], [4.84, 59.5]];
 export const END = 61;
 export const TAMPER_END = 35.5;
 // The moment that explains each step best. Shown when the animation is paused or motion is reduced.
-export const STILLS = [8.9, 21.9, 31.25, 39.5, 59.5];
+export const STILLS = [8.9, 21.9, 31.5, 39.5, 59.5];
 
 const SAFETY = ['48291', '07364', '91528', '60417', '32895', '14062', '77319', '85240', '61903', '24581', '93047', '56128'];
 const FORGED = ['90316', '52748', '18065', '73921', '40687', '95213', '26450', '61894', '37102', '88539', '05276', '49713'];
@@ -177,38 +179,60 @@ function makeGlows(max) {
   return b;
 }
 
-/* ---------- key crystal: a six-sided bipyramid in two halves ---------- */
-const KR = 0.42;
-function crystalHalf(sign) {
-  const pos = [];
-  const ring = (r, y) => Array.from({ length: 6 }, (_, i) => [Math.cos(i * Math.PI / 3 + 0.2) * r, y * sign, Math.sin(i * Math.PI / 3 + 0.2) * r]);
-  const a = ring(KR, 0.0); const b = ring(KR * 0.92, 0.42); const c = ring(KR * 0.3, 0.86); const tip = [0, 1.0 * sign, 0];
-  const tri = (p, q, r) => pos.push(...(sign > 0 ? [...p, ...r, ...q] : [...p, ...q, ...r]));
-  for (let i = 0; i < 6; i += 1) {
-    const j = (i + 1) % 6;
-    tri(a[i], a[j], b[j]); tri(a[i], b[j], b[i]);
-    tri(b[i], b[j], c[j]); tri(b[i], c[j], c[i]);
-    tri(c[i], c[j], tip); tri([0, 0, 0], a[j], a[i]);
-  }
+/* ---------- the key pair: a padlock to share (public) and the key that opens it (private) ---------- */
+function merge(parts) {
+  const flat = parts.map((g) => { const n = g.index ? g.toNonIndexed() : g; return n; });
+  const total = flat.reduce((n, g) => n + g.getAttribute('position').count, 0);
+  const pos = new Float32Array(total * 3); const nor = new Float32Array(total * 3); let o = 0;
+  flat.forEach((g) => { pos.set(g.getAttribute('position').array, o); nor.set(g.getAttribute('normal').array, o); o += g.getAttribute('position').count * 3; });
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.computeVertexNormals();
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3));
   return g;
 }
+// Origin: the keyhole in the underside of the lock. The lock sits above it, the key hangs below.
+function lockGeometry() {
+  const w = 0.5; const h = 0.8; const r = 0.13; const s = new T.Shape();
+  s.moveTo(-w + r, 0); s.lineTo(w - r, 0); s.quadraticCurveTo(w, 0, w, r); s.lineTo(w, h - r); s.quadraticCurveTo(w, h, w - r, h); s.lineTo(-w + r, h); s.quadraticCurveTo(-w, h, -w, h - r); s.lineTo(-w, r); s.quadraticCurveTo(-w, 0, -w + r, 0);
+  const body = new T.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 3, curveSegments: 8 }); body.translate(0, 0, -0.13);
+  const bow = new T.TorusGeometry(0.3, 0.075, 12, 28, Math.PI); bow.translate(0, h + 0.24, 0);
+  const legs = [-0.3, 0.3].map((x) => { const l = new T.CylinderGeometry(0.075, 0.075, 0.3, 14); l.translate(x, h + 0.1, 0); return l; });
+  return merge([body, bow, ...legs]);
+}
+function keyholeGeometry() {
+  const a = new T.CircleGeometry(0.1, 24); a.translate(0, 0.46, 0.186);
+  const b = new T.PlaneGeometry(0.085, 0.26); b.translate(0, 0.32, 0.186);
+  return merge([a, b]);
+}
+function keyGeometry() {
+  const shaft = new T.CylinderGeometry(0.055, 0.055, 1.0, 14); shaft.translate(0, -0.18, 0);
+  const collar = new T.CylinderGeometry(0.09, 0.09, 0.07, 18); collar.translate(0, -0.62, 0);
+  const bow = new T.TorusGeometry(0.22, 0.06, 12, 32); bow.translate(0, -0.9, 0);
+  const teeth = [[0.2, 0.2], [0.05, 0.13], [-0.09, 0.2]].map(([y, l]) => { const b = new T.BoxGeometry(l, 0.085, 0.07); b.translate(l / 2 + 0.03, y, 0); return b; });
+  return merge([shaft, collar, bow, ...teeth]);
+}
 
-/* ---------- particle swarm: noise that can gather onto a crystal and later turn to ash ---------- */
-function makeSwarm(count, spread, surface) {
+/* ---------- particle swarm: noise that can gather into the lock and key and later turn to ash ---------- */
+function makeSwarm(count, spread, surface, keyFrom) {
   const raw = new Uint32Array(count * 4);
   for (let i = 0; i < raw.length; i += 16384) crypto.getRandomValues(raw.subarray(i, i + 16384));
   const u = (i) => raw[i] / 4294967296;
-  const a = new Float32Array(count * 3); const b = new Float32Array(count * 3); const s = new Float32Array(count);
+  const a = new Float32Array(count * 3); const b = new Float32Array(count * 3); const s = new Float32Array(count); const isKey = new Float32Array(count);
   const tris = surface ? surface.getAttribute('position') : null;
+  const area = [];
+  if (tris) {
+    const p = tris.array; let sum = 0;
+    for (let k = 0; k < p.length; k += 9) {
+      const x1 = p[k + 3] - p[k]; const y1 = p[k + 4] - p[k + 1]; const z1 = p[k + 5] - p[k + 2]; const x2 = p[k + 6] - p[k]; const y2 = p[k + 7] - p[k + 1]; const z2 = p[k + 8] - p[k + 2];
+      sum += Math.hypot(y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2) * (k / 3 >= keyFrom ? 2.2 : 1); area.push(sum);
+    }
+  }
+  const pick = (v) => { let lo = 0; let hi = area.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (area[m] < v) lo = m + 1; else hi = m; } return lo; };
   for (let i = 0; i < count; i += 1) {
     const th = u(i * 4) * Math.PI * 2; const cz = u(i * 4 + 1) * 2 - 1; const r = Math.cbrt(u(i * 4 + 2)) * spread; const q = Math.sqrt(1 - cz * cz);
     a.set([q * Math.cos(th) * r, cz * r, q * Math.sin(th) * r], i * 3);
     s[i] = u(i * 4 + 3);
     if (tris) {
-      const k = Math.floor(hash(i + 3) * tris.count / 3) * 3; let p = hash(i + 11); let v = hash(i + 29);
+      const k = pick((i + 0.5) / count * area[area.length - 1]) * 3; isKey[i] = k >= keyFrom ? 1 : 0; let p = hash(i + 11); let v = hash(i + 29);
       if (p + v > 1) { p = 1 - p; v = 1 - v; }
       for (let d = 0; d < 3; d += 1) {
         const P = tris.array[k * 3 + d]; const Q = tris.array[k * 3 + 3 + d]; const R = tris.array[k * 3 + 6 + d];
@@ -220,15 +244,16 @@ function makeSwarm(count, spread, surface) {
   g.setAttribute('position', new T.BufferAttribute(a, 3));
   g.setAttribute('aB', new T.BufferAttribute(b, 3));
   g.setAttribute('aS', new T.BufferAttribute(s, 1));
+  g.setAttribute('aK', new T.BufferAttribute(isKey, 1));
   const m = new T.Points(g, new T.ShaderMaterial({
     transparent: true, depthWrite: false, blending: T.AdditiveBlending,
     uniforms: { uT: { value: 0 }, uGather: { value: 0 }, uAsh: { value: 0 }, uAlpha: { value: 0 }, uCol: { value: new T.Color() }, uSize: { value: 1 }, uSpin: { value: 0 }, uFold: { value: 0 }, uPx: shared.uPx, uClipY: shared.uClipY },
-    vertexShader: `attribute vec3 aB; attribute float aS; uniform float uT,uGather,uAsh,uSize,uPx,uSpin,uFold; varying float vA,vY;
+    vertexShader: `attribute vec3 aB; attribute float aS,aK; uniform float uT,uGather,uAsh,uSize,uPx,uSpin,uFold; varying float vA,vY;
       mat2 r2(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
       void main(){ float k=clamp(uGather*1.5-aS*.5,0.,1.); float e=k*k*k;
         vec3 n=vec3(sin(uT*.7+aS*40.+position.y*2.),cos(uT*.6+aS*70.+position.z*2.),sin(uT*.5+aS*90.+position.x*2.));
         vec3 p=position+n*.16; p.xz=r2(uT*.12+e*3.2)*p.xz*(1.+.25*sin(3.14159*k));
-        vec3 q=aB; if(uFold>0.) q.y=aS<.5?abs(q.y):-abs(q.y)-uFold; q.xz=r2(uSpin)*q.xz; p=mix(p,q,e);
+        vec3 q=aB; q.y-=aK*uFold; q.xz=r2(uSpin)*q.xz; p=mix(p,q,e);
         float h=clamp(uAsh*1.5-aS*.5,0.,1.); p+=normalize(position+.001)*h*(.35+aS*.9)+n*h*.35+vec3(0.,h*h*(.5+aS*1.6),0.);
         vec4 w=modelMatrix*vec4(p,1.); vY=w.y; vec4 v=viewMatrix*w; gl_Position=projectionMatrix*v;
         float tw=.55+.45*sin(uT*(3.+aS*9.)+aS*200.); vA=mix(tw,1.,e)*(1.-h)*(.35+.65*aS);
@@ -254,10 +279,10 @@ function makeSwarm(count, spread, surface) {
 const SHOT = [
   [0, -1, 0, 2.4, 1.1, -16, 3, 0, 3.0, 2.7, 34],
   [3.0, -1, 0, 2.4, 1.1, -4, 4, 0, 2.5, 2.3, 34],
-  [4.5, -1, 0, 2.4, 1.1, 4, 4, 0, 1.75, 1.6, 34],
-  [6.1, -1, 0, 2.3, 1.1, 12, 5, 0, 1.9, 1.8, 34],
-  [7.5, -1, 0, 1.1, 1.1, 14, 9, 0, 2.6, 3.4, 34],
-  [9.4, -1, 0, 1.1, 1.0, 6, 9, 0, 2.7, 3.4, 34],
+  [4.5, -1, 0, 2.5, 1.1, 4, 4, 0, 1.75, 2.0, 34],
+  [6.1, -1, 0, 2.2, 1.1, 12, 5, 0, 1.9, 2.3, 34],
+  [7.5, -1, 0, 1.25, 1.1, 14, 9, 0, 2.6, 3.6, 34],
+  [9.4, -1, 0, 1.25, 1.0, 6, 9, 0, 2.7, 3.6, 34],
   [12.0, 0, 0, 1.55, 0, 0, 9, 1, 2.0, 4.0, 34],
   [13.9, 0, 0, 1.35, 0, -14, 14, 0, 3.4, 3.7, 34],
   [15.6, 0, 0, 1.35, 0, -20, 13, 0, 3.6, 3.8, 34],
@@ -296,9 +321,9 @@ function shotAt(keys, t) {
 
 /* ---------- captions ---------- */
 const CAPTIONS = [
-  [0.5, 4.2, 'RANDOM BYTES FROM YOUR BROWSER', ''],
-  [4.6, 6.2, 'X25519 KEY PAIR', ''],
-  [7.6, 9.3, 'PRIVATE HALF NEVER LEAVES THIS TAB', ''],
+  [2.0, 4.2, 'RANDOM BYTES FROM YOUR BROWSER', ''],
+  [4.6, 6.2, 'YOUR KEY PAIR: A LOCK AND ITS KEY', ''],
+  [7.6, 9.3, 'THE KEY NEVER LEAVES THIS TAB', ''],
   [11.8, 13.5, 'INVITE SEALED ON YOUR DEVICE', ''],
   [14.0, 16.0, 'RELAY SEES ENCRYPTED SETUP DATA ONLY', 'y'],
   [16.9, 18.9, 'LOOKING FOR A DIRECT ROUTE', ''],
@@ -382,19 +407,19 @@ function cues(tamper) {
 
 /* ---------- final image: tone, grain, wireframe grade, CRT collapse ---------- */
 const FINISH = {
-  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uXray: { value: 0 }, uSquash: { value: 0 }, uPinch: { value: 0 }, uVoid: { value: 0 }, uAb: { value: 0 }, uDim: { value: 1 }, uFlash: { value: new T.Vector3() }, uAspect: { value: 1.6 } },
+  uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uXray: { value: 0 }, uSquash: { value: 0 }, uPinch: { value: 0 }, uVoid: { value: 0 }, uAb: { value: 0 }, uDim: { value: 1 }, uFlash: { value: new T.Vector3() }, uMid: { value: new T.Vector2(0.5, 0.5) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT,uXray,uSquash,uPinch,uVoid,uAb,uDim,uAspect; uniform vec3 uFlash; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT,uXray,uSquash,uPinch,uVoid,uAb,uDim; uniform vec2 uMid; uniform vec3 uFlash; varying vec2 vUv;
     const vec3 BG=vec3(.00335,.00367,.00439);
     vec3 enc(vec3 c){ return mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c)); }
     float h(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-    void main(){ vec2 p=vUv-.5; float sy=mix(1.,.0035,uSquash), sx=mix(1.,.002,uPinch); vec2 q=vec2(p.x/sx,p.y/sy);
-      vec2 u=q+.5; vec2 o=q*(uAb*.012);
+    void main(){ vec2 p=vUv-uMid; float sy=mix(1.,.0035,uSquash), sx=mix(1.,.002,uPinch); vec2 q=vec2(p.x/sx,p.y/sy);
+      vec2 u=q+uMid; vec2 o=q*(uAb*.012);
       vec3 c=vec3(texture2D(tDiffuse,clamp(u+o,0.,1.)).r,texture2D(tDiffuse,clamp(u,0.,1.)).g,texture2D(tDiffuse,clamp(u-o,0.,1.)).b);
       float v=smoothstep(1.05,.35,length(p*vec2(1.,.9))); c=mix(BG,c,mix(v,1.,.45))*uDim+uFlash;
       float g=dot(c,vec3(.3,.6,.1)); float warm=clamp((c.r-c.b)/(max(c.r,.001))*1.4-.3,0.,1.);
       vec3 x=mix(vec3(g),vec3(.87,.53,.033)*g*1.6,warm); c=mix(c,x*1.15,uXray);
-      if(uSquash>0.){ vec2 d=max(abs(q)-.5,0.); float inside=step(d.x+d.y,.0001); c=mix(c,vec3(1.3,.62,.6),pow(uSquash,7.)*.95)*inside;
+      if(uSquash>0.){ vec2 d=max(abs(u-.5)-.5,0.); float inside=step(d.x+d.y,.0001); c=mix(c,vec3(1.3,.62,.6),pow(uSquash,7.)*.95)*inside;
         float gl=exp(-abs(p.y)*mix(20.,95.,uSquash))*exp(-max(abs(p.x)-.5*sx,0.)*38.); c+=vec3(.8,.13,.15)*gl*uSquash*uSquash*.8; c=max(c,BG); }
       c=mix(c,BG,uVoid);
       float m=max(c.r,max(c.g,c.b)); if(m>.8){ float t=.8+.2*(1.-exp(-(m-.8)*1.6)); c=mix(c*(t/m),vec3(t),clamp((m-1.)*.16,0.,.6)); }
@@ -477,6 +502,7 @@ export async function createChamber(stage, hud) {
   });
 
   /* ---------- the two sides ---------- */
+  const lockShape = lockGeometry(); const keyShape = keyGeometry(); const holeShape = keyholeGeometry(); const pairShape = merge([lockShape, keyShape]);
   function buildSide(sign) {
     const g = new T.Group();
     scene.add(g);
@@ -517,15 +543,13 @@ export async function createChamber(stage, hud) {
     const hatch = new T.Mesh(new T.PlaneGeometry(1.1, 0.96), new T.MeshBasicMaterial({ color: 0x010101 }));
     hatch.rotation.x = -Math.PI / 2; hatch.position.set(0, 0.006, 1.15); g.add(hatch); hidden.push(hatch);
 
-    const crystal = [1, -1].map((s) => solid(crystalHalf(s), new T.MeshPhysicalMaterial({ color: 0x0a0a0b, metalness: 0.35, roughness: 0.08, clearcoat: 1, envMap: env, envMapIntensity: 1.6, flatShading: true, emissive: 0x000000 }), g));
-    const swarm = makeSwarm(small ? 2400 : 6500, 2.5, (() => {
-      const a = crystalHalf(1).getAttribute('position').array; const b = crystalHalf(-1).getAttribute('position').array;
-      const j = new T.BufferGeometry(); const all = new Float32Array(a.length + b.length); all.set(a); all.set(b, a.length);
-      j.setAttribute('position', new T.BufferAttribute(all, 3)); return j;
-    })());
+    const lock = solid(lockShape, new T.MeshPhysicalMaterial({ color: 0xd9a92a, metalness: 0.9, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.4, envMap: env, envMapIntensity: 0.85 }), g);
+    const hole = new T.Mesh(holeShape, new T.MeshBasicMaterial({ color: 0x050506 })); lock.add(hole);
+    const key = solid(keyShape, new T.MeshStandardMaterial({ color: 0xe8eaee, metalness: 1, roughness: 0.24, envMap: env, envMapIntensity: 1.7 }), g);
+    const swarm = makeSwarm(small ? 2600 : 7000, 2.5, pairShape, lockShape.getAttribute('position').count);
     g.add(swarm);
     const ram = crypto.getRandomValues(new Uint8Array(48));
-    return { sign, g, mono, mat, slab, cliff, shutters, crystal, skin: crystal.map((m) => m.material), swarm, hidden, ram };
+    return { sign, g, mono, mat, slab, cliff, shutters, lock, key, skin: [lock.material, key.material], swarm, hidden, ram };
   }
   const you = buildSide(-1);
   const sam = buildSide(1);
@@ -546,32 +570,21 @@ export async function createChamber(stage, hud) {
   far.frustumCulled = false;
   scene.add(far);
 
-  /* ---------- the tap: a mechanical iris in the gap ---------- */
+  /* ---------- the tap: a rack in the gap whose screen shows what the network can read ---------- */
   const tap = new T.Group(); scene.add(tap);
-  const IR = 1.5;
-  const blades = [];
+  const TW = 3.1; const TH = 1.62;
+  const leds = [];
   {
-    const dark = chrome(0.24, 0x2c2f35);
-    const ring = (r, tube, z, m) => { const o = solid(new T.TorusGeometry(r, tube, 12, 72), m, tap); o.position.z = z; return o; };
-    ring(IR + 0.12, 0.13, 0.02, dark); ring(IR + 0.36, 0.05, -0.12, chrome(0.35)); ring(IR - 0.02, 0.03, 0.14, chrome(0.15, 0x8a8e96));
-    const barrel = solid(new T.CylinderGeometry(IR + 0.3, IR + 0.05, 0.9, 48, 1, true), new T.MeshStandardMaterial({ color: 0x1c1e22, metalness: 1, roughness: 0.4, envMap: env, side: T.DoubleSide }), tap);
-    barrel.rotation.x = Math.PI / 2; barrel.position.z = -0.5;
-    const fins = new T.InstancedMesh(new T.BoxGeometry(0.05, 0.2, 0.26), dark, 48);
-    const m = new T.Matrix4(); const q = new T.Quaternion(); const one = new T.Vector3(1, 1, 1); const Z = new T.Vector3(0, 0, 1);
-    for (let i = 0; i < 48; i += 1) { const a = i / 48 * Math.PI * 2; q.setFromAxisAngle(Z, a - Math.PI / 2); m.compose(new T.Vector3(Math.cos(a) * (IR + 0.33), Math.sin(a) * (IR + 0.33), -0.05), q, one); fins.setMatrixAt(i, m); }
-    solids.push([fins, dark]); tap.add(fins);
-    const shape = new T.Shape(); const N = 22; const span = 1.95;
-    for (let i = 0; i <= N; i += 1) { const a = i / N * span; const r = IR * 1.0; const X = r * Math.cos(a) - IR; const Y = r * Math.sin(a); if (i) shape.lineTo(X, Y); else shape.moveTo(X, Y); }
-    for (let i = N; i >= 0; i -= 1) { const a = i / N * span; const r = IR * mix(0.7, 0.52, Math.sin(a / span * Math.PI)); shape.lineTo(r * Math.cos(a) - IR, r * Math.sin(a)); }
-    const bg = new T.ExtrudeGeometry(shape, { depth: 0.012, bevelEnabled: false });
-    const bm = new T.MeshStandardMaterial({ color: 0x34373e, metalness: 1, roughness: 0.3, envMap: env, side: T.DoubleSide });
-    for (let i = 0; i < 10; i += 1) {
-      const hold = new T.Group(); hold.rotation.z = i / 10 * Math.PI * 2; tap.add(hold);
-      const b = solid(bg, bm, hold); b.position.set(IR, 0, 0.0); b.rotation.x = 0.07; blades.push(b);
-    }
-    const plate = solid(new T.RingGeometry(IR * 0.64, IR + 0.02, 72), new T.MeshStandardMaterial({ color: 0x17191d, metalness: 1, roughness: 0.45, envMap: env }), tap); plate.position.z = -0.07;
-    const lens = solid(new T.SphereGeometry(1.15, 40, 24), new T.MeshPhysicalMaterial({ color: 0x020203, metalness: 0.1, roughness: 0.04, clearcoat: 1, envMap: env, envMapIntensity: 1.4 }), tap);
-    lens.scale.z = 0.4; lens.position.z = -0.55;
+    const shell = new T.MeshPhysicalMaterial({ color: 0x0c0d10, metalness: 0.7, roughness: 0.34, clearcoat: 0.5, envMap: env, envMapIntensity: 0.9 });
+    const trim = chrome(0.3, 0x4a4d55);
+    const put = (w, h, d, x, y, z, m) => { const o = solid(new T.BoxGeometry(w, h, d), m, tap); o.position.set(x, y, z); return o; };
+    put(TW + 0.3, 2.9, 0.9, 0, -0.42, -0.5, shell);
+    [-1, 1].forEach((k) => put(0.07, 2.96, 0.96, k * (TW / 2 + 0.17), -0.42, -0.48, trim));
+    put(TW + 0.3, 0.05, 0.1, 0, 1.03, -0.04, trim); put(TW + 0.3, 0.05, 0.1, 0, -0.78, -0.04, trim);
+    const glassFront = new T.Mesh(new T.PlaneGeometry(TW, TH), new T.MeshBasicMaterial({ color: 0x050608 })); glassFront.position.set(0, 0.13, -0.045); tap.add(glassFront);
+    const port = new T.MeshStandardMaterial({ color: 0x020203, roughness: 0.7, metalness: 0.3 });
+    for (let r = 0; r < 2; r += 1) for (let i = 0; i < 12; i += 1) { const x = (i - 5.5) * 0.245; put(0.17, 0.15, 0.03, x, -1.02 - r * 0.36, -0.045, port); leds.push([x, -1.16 - r * 0.36]); }
+    const mast = new T.Mesh(new T.CylinderGeometry(0.1, 0.16, 0.2, 24), trim); solids.push([mast, trim]); mast.position.set(0, 1.14, -0.45); tap.add(mast);
   }
   const cone = (() => {
     const g = new T.CylinderGeometry(0.42, 0.1, 1, 40, 1, true); g.translate(0, 0.5, 0);
@@ -638,7 +651,7 @@ export async function createChamber(stage, hud) {
   const drums = new T.InstancedMesh(drumGeo, drumMat, 24); drums.frustumCulled = false; scene.add(drums); solids.push([drums, drumMat]);
 
   /* ---------- post ---------- */
-  const composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: small ? 2 : 4 }));
+  const composer = new T.EffectComposer(renderer, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 2 }));
   composer.addPass(new T.RenderPass(scene, camera));
   const bloom = new T.UnrealBloomPass(new T.Vector2(4, 4), 0.22, 0.3, 0.5);
   composer.addPass(bloom);
@@ -648,16 +661,18 @@ export async function createChamber(stage, hud) {
 
   /* ---------- sizing ---------- */
   let S = 5; let aspect = 1.6; let cssW = 1; let cssH = 1; let quality = 1;
+  const frameAt = { x: 0, y: 0 }; // how far the picture sits from the middle, as a share of the stage
   function resize() {
     cssW = Math.max(1, stage.clientWidth); cssH = Math.max(1, stage.clientHeight);
     aspect = cssW / cssH;
-    S = clamp(mix(3.1, 5, ramp(0.8, 1.7, aspect)), 3.1, 5);
-    const dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, small ? 2 : 1.75) * quality);
+    const wide = cssW > 960; frameAt.x = wide ? 0.15 : 0; frameAt.y = wide ? 0.03 : -0.13;
+    S = clamp(mix(3.1, 5, ramp(0.8, 1.7, aspect * (1 - 2 * frameAt.x))), 3.1, 5);
+    const dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, small ? 2 : 1.75, Math.sqrt((small ? 1.6e6 : 1.7e6) / (cssW * cssH))) * quality);
     renderer.setPixelRatio(dpr); renderer.setSize(cssW, cssH, false);
     composer.setPixelRatio(dpr); composer.setSize(cssW, cssH);
-    mirrorRT.setSize(Math.ceil(cssW * dpr / 2), Math.ceil(cssH * dpr / 2));
+    mirrorRT.setSize(Math.ceil(cssW * dpr / 3), Math.ceil(cssH * dpr / 3));
     shared.uRes.value.set(cssW * dpr, cssH * dpr); shared.uPx.value = dpr * clamp(cssW / 700, 0.7, 1);
-    floorMat.uniforms.uSpan.value = S;
+    floorMat.uniforms.uSpan.value = S; post.uMid.value.set(0.5 + frameAt.x, 0.5 - frameAt.y);
   }
 
   /* ---------- small drawing helpers ---------- */
@@ -665,15 +680,6 @@ export async function createChamber(stage, hud) {
     const cs = Math.cos(spin); const sn = Math.sin(spin);
     const p = (i) => { const x = (i & 1 ? 1 : -1) * w / 2; const z = (i & 4 ? 1 : -1) * d / 2; return [cx + x * cs - z * sn, cy + (i & 2 ? 1 : -1) * h / 2, cz + x * sn + z * cs]; };
     [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([i, j]) => { const A = p(i); const B = p(j); lines.add(...A, ...B, width, c, a); });
-  }
-  function halfEdges(x, y, z, sign, spin, c, a, width) {
-    const lv = [[KR, 0], [KR * 0.92, 0.42], [KR * 0.3, 0.86]];
-    const pt = (l, i) => { const g = i * Math.PI / 3 + 0.2; const px = Math.cos(g) * lv[l][0]; const pz = Math.sin(g) * lv[l][0]; return [x + px * Math.cos(spin) + pz * Math.sin(spin), y + lv[l][1] * sign, z - px * Math.sin(spin) + pz * Math.cos(spin)]; };
-    for (let i = 0; i < 6; i += 1) for (let l = 0; l < 3; l += 1) {
-      lines.add(...pt(l, i), ...pt(l, i + 1), width, c, a * (l ? 0.7 : 1));
-      if (l < 2) lines.add(...pt(l, i), ...pt(l + 1, i), width, c, a * 0.8);
-      else lines.add(...pt(l, i), x, y + sign, z, width, c, a * 0.8);
-    }
   }
   function bolt(ax, ay, az, bx, by, bz, seed, jag, width, c, a, steps = 13) {
     let px = ax; let py = ay; let pz = az;
@@ -708,7 +714,7 @@ export async function createChamber(stage, hud) {
     capsule.visible = live;
     if (live) {
       const grow = easeOut(ramp(launch - 0.55, launch - 0.1, t)) * (1 - easeIn(ramp(land, land + 0.12, t)));
-      capsule.position.set(cx, BEAM_Y, cz); capsule.scale.setScalar(Math.max(0.001, grow * 1.35)); capsule.rotation.x = t * 1.6;
+      capsule.position.set(cx, BEAM_Y, cz); capsule.scale.setScalar(Math.max(0.001, grow * 1.35)); capsule.rotation.x = live * 1.6;
       glows.add(cx, BEAM_Y, cz, 1.5, 0.9, YELLOW, 0.4 * grow);
       glows.add(cx - dir * 0.34, BEAM_Y, cz, 0.7, 0.7, GREEN, 0.5 * grow);
       const speed = t < launch ? 0 : capsule === capsuleYou && t > launch + 0.8 && t < launch + 2.6 ? 0.25 : 1;
@@ -801,8 +807,8 @@ export async function createChamber(stage, hud) {
       for (let r = 0; r < rows; r += 1) for (let c = 0; c < 8; c += 1) {
         const id = r * 8 + c; const y = -0.52 - r * 0.25; const gx = (c < 4 ? -1.72 + c * 0.36 : 0.64 + (c - 4) * 0.36);
         const front = wipe * (rows + 1.5) - r - hash(id) * 0.5; let v = s.ram[id]; let col = STEEL; let a = 0.5 * o.lit * o.mem;
-        if (hash(id + Math.floor(t * 2.5) * 0.37) > 0.955) { v = Math.floor(hash(id + Math.floor(t * 9)) * 256); a *= 1.8; col = YELLOW; }
-        if (o.scramble > 0 && front < 0.6) { v = Math.floor(hash(id * 3.3 + Math.floor(t * 24)) * 256); col = RED; a = 0.95 * o.scramble; }
+        if (hash(id + Math.floor(live * 2.5) * 0.37) > 0.955) { v = Math.floor(hash(id + Math.floor(live * 9)) * 256); a *= 1.8; col = YELLOW; }
+        if (o.scramble > 0 && front < 0.6) { v = Math.floor(hash(id * 3.3 + Math.floor(live * 16)) * 256); col = RED; a = 0.95 * o.scramble; }
         if (front >= 0.6) { v = 0; col = blend(RED, STEEL, clamp((front - 0.6) * 0.5)); a = mix(0.9, 0.34, clamp((front - 0.6) * 0.5)); }
         const h = hex2(v);
         glyphs.add(h.charCodeAt(0), x + gx, y, 0.8, 0.23, col, a); glyphs.add(h.charCodeAt(1), x + gx + 0.125, y, 0.8, 0.23, col, a);
@@ -813,26 +819,22 @@ export async function createChamber(stage, hud) {
       s.shutters.forEach((m) => { m.position.set(m.userData.k * mix(0.95, 0.31, o.shut), 0.045, 1.15); m.visible = !o.hide && o.mem > 0; });
     }
     // key pair
-    const p = o.pub; const q = o.priv; const spin = t * 0.55; const cr = 1 - ss(0.0, 0.35, o.ash);
-    s.crystal[0].visible = o.key * cr > 0.02 && !o.hide; s.crystal[1].visible = s.crystal[0].visible && !(shared.uClipY.value === 0 && q < 0);
-    s.crystal[0].position.set(0, p, 1.15 * o.keyZ); s.crystal[1].position.set(0, q, 1.15);
-    s.crystal[0].rotation.y = spin; s.crystal[1].rotation.y = spin;
-    s.skin[0].emissive.setRGB(...times(blend(YELLOW, RED, o.heat), 0.02 + 0.22 * o.pubGlow + o.heat * 0.6));
-    s.skin[1].emissive.setRGB(...times(blend(WHITE, RED, o.heat), 0.01 + o.heat * 0.6));
+    const p = o.pub; const q = o.priv; const spin = Math.sin(live * 0.7) * 0.42 + 0.12; const cr = 1 - ss(0.0, 0.35, o.ash);
+    s.lock.visible = o.key * cr > 0.02 && !o.hide; s.key.visible = s.lock.visible;
+    s.lock.position.set(0, p, 1.15 * o.keyZ); s.key.position.set(0, q, 1.15);
+    s.lock.rotation.y = spin; s.key.rotation.y = spin;
+    s.skin[0].emissive.setRGB(...times(blend(YELLOW, RED, o.heat), 0.03 + 0.1 * o.pubGlow + o.heat * 0.6));
+    s.skin[1].emissive.setRGB(...times(blend(WHITE, RED, o.heat), 0.05 + o.heat * 0.6));
     if (o.key > 0.01 && !o.hide) {
-      const cA = blend(blend(WHITE, YELLOW, Math.max(o.pubGlow, 0.25)), RED, o.heat); const cB = blend(WHITE, RED, o.heat);
-      halfEdges(x, p, 1.15 * o.keyZ, 1, spin, times(cA, 1.2), 0.85 * o.key * cr, 1.5);
-      halfEdges(x, q, 1.15, -1, spin, times(cB, 1.1), 0.7 * o.key * cr, 1.5);
+      const cA = blend(blend(WHITE, YELLOW, Math.max(o.pubGlow, 0.25)), RED, o.heat);
       glows.add(x, p + 0.4, 1.15 * o.keyZ, 2.3, 2.3, cA, (0.12 + 0.3 * o.pubGlow) * o.key * cr);
-      if (o.pubGlow > 0.02) for (let i = 0; i < 40; i += 1) {
-        const a0 = i / 40 * Math.PI * 2 + t * 0.4; const a1 = a0 + Math.PI / 24; const r = 0.72;
-        lines.add(x + Math.cos(a0) * r, p + 0.38 + Math.sin(a0) * 0.1, 1.15 * o.keyZ + Math.sin(a0) * r, x + Math.cos(a1) * r, p + 0.38 + Math.sin(a1) * 0.1, 1.15 * o.keyZ + Math.sin(a1) * r, 1.5, YELLOW, 0.6 * o.pubGlow * cr);
-      }
     }
-    s.swarm.put(t, { x: 0, y: o.swarmY, z: 1.15 * (o.ash > 0 ? o.keyZ : 1), gather: o.gather, ash: o.ash, fold: o.ash > 0 ? p - q : 0, alpha: o.swarmA, spin: -spin, color: o.ash > 0 ? blend(RED, STEEL, ss(0.2, 0.7, o.ash)) : blend(WHITE, YELLOW, 0.35 + 0.65 * o.gather), size: 1.0 });
+    s.swarm.put(live, { x: 0, y: o.swarmY, z: 1.15 * (o.ash > 0 ? o.keyZ : 1), gather: o.gather, ash: o.ash, fold: o.ash > 0 ? p - q : 0.0, alpha: o.swarmA, spin: spin, color: o.ash > 0 ? blend(RED, STEEL, ss(0.2, 0.7, o.ash)) : blend(WHITE, YELLOW, 0.35 + 0.65 * o.gather), size: 1.0 });
   }
 
-  function draw(t, tamper, dt) {
+  let live = 0;
+  function draw(t, tamper, dt, idle) {
+    live = idle;
     glyphs.begin(); lines.begin(); glows.begin();
     const b = t - BURN; const burned = !tamper && b > 0;
     const inTunnel = hump(22.9, 23.7, 32.0, 32.9, t) * (tamper ? 1 - ss(30.0, 30.9, t) : 1);
@@ -853,9 +855,9 @@ export async function createChamber(stage, hud) {
     const wipeY = burned ? ramp(1.55, 2.9, b) : 0; const wipeS = burned ? ramp(1.75, 3.1, b) : 0;
     const scr = burned ? hump(0.7, 0.85, 3.0, 3.2, b) : 0;
     const make = (k, lit, rise, wipe) => {
-      const c = 2.4; const pub = mix(c + 0.14 * k.split, 3.3, k.up); const priv = c - 0.14 * k.split - k.drop * 2.95;
+      const c = 2.4; const pub = mix(c + 0.1 * k.split, 3.05, k.up); const priv = c - 0.42 * k.split - k.drop * 2.4;
       return { lit: lit * dimSides * (1 - inhale * 0.9), dark: inhale, rise, hide, wipe, scramble: scr, mem: k.shut * 0.75 + 0.25 * ss(5, 7, t), shut: burned ? k.shut * (1 - easeOut(ramp(0.6, 0.9, b))) : k.shut,
-        key: k.key, pub, priv, keyZ: mix(1, 0.62, k.up), pubGlow: k.glow * (1 - heat), heat, ash: ashK, gather: ashK > 0 ? 1 : k.gather, swarmA: ashK > 0 ? 1 - ss(0.8, 1, ashK) : k.swarmA, swarmY: ashK > 0 ? 3.3 : c };
+        key: k.key, pub, priv, keyZ: mix(1, 0.62, k.up), pubGlow: k.glow * (1 - heat), heat, ash: ashK, gather: ashK > 0 ? 1 : k.gather, swarmA: ashK > 0 ? 1 - ss(0.8, 1, ashK) : k.swarmA, swarmY: ashK > 0 ? 3.05 : c };
     };
     const litY = mix(0.05, 1, ss(4.4, 7.4, t)); const litS = ss(10.0, 12.0, t);
     side(you, t, make(kY, litY, 0, wipeY));
@@ -863,12 +865,8 @@ export async function createChamber(stage, hud) {
     far.material.uniforms.uLit.value = ss(6, 11, t) * dimSides * (1 - inhale); far.visible = !hide;
 
     /* act 1: the cut and the slam */
-    const cut = ramp(5.35, 6.0, t);
-    if (cut > 0 && cut < 1) {
-      const x = -S + mix(-2.2, 2.2, cut); const a = Math.sin(cut * Math.PI);
-      lines.add(-S - 2.2, 2.4, 1.15, x, 2.4, 1.15, 2, times(WHITE, 1.6), a); glows.add(x, 2.4, 1.15, 1.6, 0.5, WHITE, a); glows.add(-S, 2.4, 1.15, 3, 0.35, YELLOW, a * 0.8);
-      for (let i = -3; i <= 3; i += 1) lines.add(-S - 1.2, 2.4, 1.15 + i * 0.16, Math.min(x, -S + 1.2), 2.4, 1.15 + i * 0.16, 1, YELLOW, a * 0.4);
-    }
+    const glint = hump(5.4, 5.7, 5.9, 6.3, t);
+    if (glint > 0) { glows.add(-S, 2.4, 1.4, 2.6, 0.3, WHITE, glint); glows.add(-S, 2.4, 1.4, 1.2, 1.2, YELLOW, glint * 0.8); }
     const wave = hit(7.5, t, 1.6); const waveS = hit(s0 + 2.38, t, 1.8);
     const fw = floorMat.uniforms.uWave.value;
     if (waveS > 0.02) fw.set(S, (t - s0 - 2.38) * 3.6, waveS * 0.5, 0); else fw.set(-S, (t - 7.5) * 3.4, wave * 0.7, 0);
@@ -886,21 +884,21 @@ export async function createChamber(stage, hud) {
       for (let i = 0; i < 14; i += 1) { const q = clamp(k - i * 0.014); glows.add(mix(-S + 1, 0, q), mix(BEAM_Y, cubeY, q) + Math.sin(q * Math.PI) * 0.7, 0.2, 0.5 - i * 0.025, 0.5 - i * 0.025, YELLOW, 1 - i / 14); }
     }
     if (cube > 0.01) {
-      const spin = t * 0.5; const z = 1.0 * cube; const hot = 0.65 + 0.2 * Math.sin(t * 5);
+      const spin = live * 0.5; const z = 1.0 * cube; const hot = 0.65 + 0.2 * Math.sin(live * 5);
       box(0, cubeY, 0, z, z, z, 2.2, times(YELLOW, 1.3), hot, spin); box(0, cubeY, 0, z * 0.62, z * 0.62, z * 0.62, 1.2, YELLOW, 0.35, -spin * 1.4);
       glows.add(0, cubeY, 0, 3 * z, 3 * z, YELLOW, 0.28 + boom);
       for (let i = 0; i < 46; i += 1) {
-        const h = fromYou.hex[(i * 5 + Math.floor(t * 3 + hash(i) * 3)) % fromYou.size];
+        const h = fromYou.hex[(i * 5 + Math.floor(live * 3 + hash(i) * 3)) % fromYou.size];
         glyphs.add(h.charCodeAt(i & 1), rnd(i) * 0.3 * z, cubeY + rnd(i + 70) * 0.3 * z, rnd(i + 140) * 0.3 * z, 0.13, YELLOW, 0.75);
       }
     }
     const grab = ramp(16.5, 17.1, t);
     if (grab > 0 && grab < 1) for (let i = 0; i < 12; i += 1) { const q = clamp(ss(0, 1, grab) - i * 0.016); glows.add(mix(0, S - 1, q), mix(cubeY, BEAM_Y, q) + Math.sin(q * Math.PI) * 0.4, 0.2, 0.45, 0.45, YELLOW, 1 - i / 12); }
-    ash.put(t, { x: 0, y: cubeY, z: 0, gather: 1, ash: ramp(19.35, 21.8, t), alpha: t > 19.3 && t < 21.8 ? 1 : 0, color: blend(YELLOW, STEEL, ss(20, 21.6, t)), size: 0.9 });
+    ash.put(live, { x: 0, y: cubeY, z: 0, gather: 1, ash: ramp(19.35, 21.8, t), alpha: t > 19.3 && t < 21.8 ? 1 : 0, color: blend(YELLOW, STEEL, ss(20, 21.6, t)), size: 0.9 });
 
     const tryA = hump(17.0, 17.3, 18.95, 19.03, t); const snap = 19.0;
     if (tryA > 0) {
-      const f = Math.floor(t * 16);
+      const f = Math.floor(live * 13);
       for (let i = 0; i < 12; i += 1) [-1, 1].forEach((k) => {
         const id = f * 1.7 + i * 13.3 + k * 91; if (hash(id) < 0.35) return;
         const reach = mix(0.25, 1.02, ramp(17, 18.9, t)) * (0.55 + 0.45 * hash(id + 5));
@@ -918,9 +916,9 @@ export async function createChamber(stage, hud) {
     beam.visible = on > 0;
     if (on) {
       const fade = 1 - inTunnel * 0.8; const pulse = 1 + hit(snap, t, 3) * 2;
-      beam.position.set(0, BEAM_Y + Math.sin(t * 90) * wobble * 0.3, 0); beam.scale.set(len, 1, 1);
+      beam.position.set(0, BEAM_Y + Math.sin(live * 90) * wobble * 0.3, 0); beam.scale.set(len, 1, 1);
       beam.material.uniforms.uCol.value.setRGB(...times(beamC, 1.5)); const quiet = 1 - 0.62 * hump(34, 35, 47, 48, t);
-      beam.material.uniforms.uA.value = 0.6 * quiet * (1 - inTunnel) * (0.8 + 0.2 * pulse); beam.material.uniforms.uT.value = t;
+      beam.material.uniforms.uA.value = 0.6 * quiet * (1 - inTunnel) * (0.8 + 0.2 * pulse); beam.material.uniforms.uT.value = live;
       if (!hide) lines.add(-S + 1, BEAM_Y, 0, S - 1, BEAM_Y, 0, 2.2 + wobble * 8, times(blend(beamC, WHITE, 0.45), 1.7), fade * quiet);
       [-1, 1].forEach((k) => glows.add(k * (S - 1), BEAM_Y, 0.1, 1.3, 1.3, beamC, 0.55 * fade));
       glows.add(0, BEAM_Y, 0, len * 1.2, 1.5, beamC, 0.07 * fade * pulse * quiet);
@@ -951,7 +949,7 @@ export async function createChamber(stage, hud) {
         for (let i = 0; i < 12; i += 1) {
           const L = LOCK_AT + i * LOCK_GAP; const d = L - t; const locked = !tamper && d <= 0;
           let rot = d > 0 ? dir * (0.5 * d + 0.55 * Math.pow(Math.max(0, d), 1.35)) * (1 + 0.13 * i / 12) : dir * 0.1 * Math.exp(d * 9) * Math.cos(d * 38);
-          if (tamper) { const d2 = 28.2 - t; rot = d2 > 0 ? dir * (0.5 * d2 + 0.5 * Math.pow(d2, 1.35)) : dir * rnd(i + who * 20 + Math.floor(t * 11)) * 0.035 * (1 + rip); }
+          if (tamper) { const d2 = 28.2 - t; rot = d2 > 0 ? dir * (0.5 * d2 + 0.5 * Math.pow(d2, 1.35)) : dir * rnd(i + who * 20 + Math.floor(live * 11)) * 0.035 * (1 + rip); }
           const flash = locked ? Math.exp(d * 5) : 0;
           const bad = tamper ? ss(28.2, 28.4, t) : 0;
           const c = blend(times(blend(YELLOW, GREEN, locked ? 1 : 0), 1 + flash * 1.8), times(RED, 1.35), bad);
@@ -970,7 +968,7 @@ export async function createChamber(stage, hud) {
           }
           if (flash > 0.05) glows.add(x, y0, R, 1.0, 2.0, GREEN, flash * 0.55);
           if (bad > 0 && i % 2 === 0) for (let k = 0; k < 5; k += 1) {
-            const id = i * 31 + who * 77 + k; const q = (t * 1.6 + hash(id)) % 1; const sx = x + rnd(id + 3) * q * 1.3; const sy = y0 + rnd(id + 5) * q * 1.4 - q * q * 0.6; const sz = R + q * 0.7;
+            const id = i * 31 + who * 77 + k; const q = (live * 1.6 + hash(id)) % 1; const sx = x + rnd(id + 3) * q * 1.3; const sy = y0 + rnd(id + 5) * q * 1.4 - q * q * 0.6; const sz = R + q * 0.7;
             lines.add(sx, sy, sz, sx + rnd(id + 3) * 0.13, sy + rnd(id + 5) * 0.13 - q * 0.1, sz, 1.6, times(RED, 2), (1 - q) * drum * bad);
           }
         }
@@ -981,8 +979,8 @@ export async function createChamber(stage, hud) {
       if (call > 0.01 && !(tamper && t > 28.6)) {
         let py = 0; const n = 90;
         for (let i = 0; i <= n; i += 1) {
-          const k = i / n; const x = mix(-3, 3, k); const e = Math.sin(k * Math.PI) * (0.35 + 0.65 * Math.abs(Math.sin(t * 3.1) * Math.sin(t * 7.3)));
-          const y = BEAM_Y + (Math.sin(k * 60 + t * 19) * 0.6 + Math.sin(k * 113 - t * 31) * 0.4) * e * 0.13;
+          const k = i / n; const x = mix(-3, 3, k); const e = Math.sin(k * Math.PI) * (0.35 + 0.65 * Math.abs(Math.sin(live * 3.1) * Math.sin(live * 7.3)));
+          const y = BEAM_Y + (Math.sin(k * 60 + live * 19) * 0.6 + Math.sin(k * 113 - live * 31) * 0.4) * e * 0.13;
           if (i) lines.add(x - 6 / n, py, 0.95, x, y, 0.95, 1.4, WHITE, 0.7 * call); py = y;
         }
       }
@@ -1002,7 +1000,7 @@ export async function createChamber(stage, hud) {
     if (kiln.visible) {
       const atSam = ss(41.6, 42.6, t); const kx = atSam < 0.5 ? -(S - 1.95) : S - 1.95; const sc = kA * Math.abs(atSam * 2 - 1);
       kiln.position.set(kx, BEAM_Y, 0); kiln.scale.setScalar(Math.max(0.001, sc));
-      const click = atSam < 0.5 ? easeOut(ramp(35.95, 36.15, t)) : 1 + easeOut(ramp(43.5, 43.7, t)); wheel.rotation.x = click * Math.PI / 12; kilnRings[1].rotation.z = t * 0.3;
+      const click = atSam < 0.5 ? easeOut(ramp(35.95, 36.15, t)) : 1 + easeOut(ramp(43.5, 43.7, t)); wheel.rotation.x = click * Math.PI / 12; kilnRings[1].rotation.z = live * 0.3;
       const work = Math.max(hump(36.4, 36.8, 37.7, 38.1, t), hump(43.7, 43.9, 44.3, 44.6, t));
       glows.add(kx, BEAM_Y, 0, 2.4 * sc, 2.4 * sc, YELLOW, 0.12 + 0.6 * work);
       [-0.42, 0.42].forEach((o) => { for (let i = 0; i < 44; i += 1) { const a = i / 44 * 6.2832; const a1 = a + 0.143; lines.add(kx + o * sc, BEAM_Y + Math.sin(a) * 0.49 * sc, Math.cos(a) * 0.49 * sc, kx + o * sc, BEAM_Y + Math.sin(a1) * 0.49 * sc, Math.cos(a1) * 0.49 * sc, 1.8, YELLOW, (0.35 + 0.65 * work) * kA); } });
@@ -1012,20 +1010,32 @@ export async function createChamber(stage, hud) {
     const scan1 = hump(13.7, 14.0, 14.8, 15.0, t); const recoil = hit(14.85, t, 1.6) * ss(14.85, 15.0, t);
     const lunge = tamper ? 0 : hump(38.5, 38.75, 40.35, 40.9, t);
     const blind = tamper ? 0 : hump(32.0, 32.9, 37.4, 38.3, t);
-    const riseT = easeOut(ramp(10.6, 13.0, t)); const tapY = mix(-9, -1.15, riseT) - recoil * 0.9 + lunge * 0.55 - blind * 0.7 - (burned ? ss(0.3, 2, b) * 4 : 0);
+    const riseT = easeOut(ramp(10.6, 13.0, t)); const tapY = mix(-9, -1.0, riseT) - recoil * 0.35 + lunge * 0.3 - blind * 0.25 - (burned ? ss(0.3, 2, b) * 4 : 0);
     tap.visible = !hide && riseT > 0.01;
-    const open = clamp(0.62 + 0.12 * Math.sin(t * 1.3) + scan1 * 0.3 + lunge * 0.3 - recoil * 0.75 - blind * 0.75, 0.02, 0.98);
-    let aim = V(Math.sin(t * 0.55) * 2.6, 3, 2.6); aim = aim.lerp(V(0, cubeY, 0.6), Math.max(scan1, ss(13, 13.6, t) * (1 - ss(15, 16, t))));
-    if (flying && lunge > 0) aim.lerp(V(flying.x, BEAM_Y, 1.2), lunge);
-    if (burned) aim.set(0, 3, 3);
-    tap.scale.setScalar(clamp((S - 2) / 1.95, 0.5, 1)); tap.position.set(0, tapY, 0.2); tap.lookAt(aim.x * 0.6, aim.y, aim.z + 3.0);
-    blades.forEach((m) => { m.rotation.z = mix(0.5, -0.08, open); });
-    const lamp = riseT * (1 - blind) * dimSides * (burned ? 1 - ss(0, 0.3, b) : 1); const axis = V(0, 0, 1).applyQuaternion(tap.quaternion); const mouth = tap.position.clone().addScaledVector(axis, 0.1 * tap.scale.x);
-    lampTap.position.copy(tap.position).addScaledVector(axis, 1.3); lampTap.intensity = lamp * (3 + 8 * scan1 + 12 * lunge);
+    let aim = V(Math.sin(live * 0.5) * 2.6, 3, 1.2); aim = aim.lerp(V(0, cubeY, 0), Math.max(scan1, ss(13, 13.6, t) * (1 - ss(15, 16, t))));
+    const ts = clamp((S - 2) / 1.95, 0.42, 1); tap.scale.setScalar(ts); tap.position.set(0, tapY, 0.4); tap.rotation.set(-0.1, 0, 0);
+    const lamp = riseT * (1 - blind) * dimSides * (burned ? 1 - ss(0, 0.3, b) : 1); const mouth = V(0, tapY + 1.26 * ts, 0.0);
+    lampTap.position.set(0, tapY + 1.9 * ts, 1.2); lampTap.intensity = lamp * (2 + 6 * scan1 + 8 * lunge);
     you.cliff.material.uniforms.uTap.value = lamp * 0.5; sam.cliff.material.uniforms.uTap.value = lamp * 0.5;
-    if (tap.visible) glows.add(mouth.x, mouth.y, mouth.z, (2.2 * open + 0.2) * tap.scale.x, (2.2 * open + 0.2) * tap.scale.x, WHITE, lamp * (0.28 + 0.4 * scan1 + 0.5 * lunge) * open);
+    if (tap.visible) {
+      glows.add(mouth.x, mouth.y, mouth.z, 0.9 * ts, 0.6 * ts, WHITE, lamp * (0.35 + 0.5 * scan1 + 0.6 * lunge));
+      const cs = Math.cos(0.1); const sn = Math.sin(0.1); const up = [0, cs, -sn]; const right = [1, 0, 0];
+      const at = (x, y) => [x * ts, tapY + (y * cs) * ts, 0.4 - y * sn * ts]; // the front face leans back a little
+      const write = (str, x, y, size, c, a) => { for (let i = 0; i < str.length; i += 1) glyphs.add(str.charCodeAt(i), ...at(x + i * size * 0.52, y), size * ts, c, a, right, up); };
+      const shut = blind > 0.5; const got = scan1 > 0.3 || lunge > 0.3 || recoil > 0.12; const on = riseT * dimSides * (burned ? 1 - ss(0, 0.4, b) : 1);
+      const screen = shut ? STEEL : YELLOW; const strong = got ? 1.25 : 0.5;
+      write(shut ? 'NETWORK  NO SIGNAL' : got ? 'NETWORK  CAPTURING' : 'NETWORK  LISTENING', -TW / 2 + 0.16, 0.77, 0.21, shut ? STEEL : WHITE, on * 0.95);
+      const src = t > 43 ? fromSam : fromYou; const roll = Math.floor(live * (got ? 9 : 2.2));
+      for (let r = 0; r < 5; r += 1) for (let c = 0; c < 10; c += 1) {
+        const id = r * 10 + c; const h = shut ? '--' : src.hex[(id + roll * 10) % src.size];
+        const flick = shut ? 0.25 : 0.55 + 0.45 * hash(id + roll * 3.1);
+        write(h, -TW / 2 + 0.16 + c * 0.288, 0.46 - r * 0.245, 0.25, times(screen, strong), on * flick);
+      }
+      if (!shut) { const p = at(0, 0.13); glows.add(p[0], p[1], p[2] + 0.1, 4.4 * ts, 2.6 * ts, YELLOW, on * (got ? 0.2 : 0.07)); }
+      leds.forEach(([x, y], i) => { const busy = !shut && hash(i + Math.floor(live * (got ? 12 : 4)) * 1.3) > 0.45; const p = at(x, y); glows.add(p[0], p[1], p[2] + 0.02, 0.1 * ts, 0.1 * ts, busy ? (i % 5 ? YELLOW : GREEN) : STEEL, on * (busy ? 1.6 : 0.25)); });
+    }
     const target = lunge > 0.01 && flying ? V(flying.x, BEAM_Y, 0) : scan1 > 0.01 ? V(0, cubeY, 0) : mouth.clone().addScaledVector(V(aim.x, aim.y + 3, aim.z).sub(mouth).normalize(), 8);
-    cone.aim(mouth, target, lunge > 0.01 ? 1.7 : scan1 > 0.01 ? 1.5 : 2.6, hide ? 0 : lamp * (0.05 + 0.5 * scan1 + 0.42 * lunge) * (1 - recoil), t);
+    cone.aim(mouth, target, lunge > 0.01 ? 1.5 : scan1 > 0.01 ? 1.5 : 1.7, hide ? 0 : lamp * (0.045 + 0.4 * scan1 + 0.34 * lunge) * (1 - recoil), live);
     // what the scan gets back: noise
     const sh = t - 14.0;
     if (sh > 0 && sh < 2.2) for (let i = 0; i < 170; i += 1) {
@@ -1038,7 +1048,7 @@ export async function createChamber(stage, hud) {
 
     /* the intruder */
     const iA = tamper ? ss(18.6, 19.2, t) * (1 - ss(SEVER, SEVER + 0.4, t)) : 0; intruder.visible = iA > 0.01 && !hide;
-    if (intruder.visible) { intruder.position.set(0, BEAM_Y + (1 - iA) * 4, 0); intruder.rotation.y = t * 1.4; intruder.rotation.z = Math.sin(t * 9) * 0.05; glows.add(0, intruder.position.y, 0, 3, 3, RED, 0.5 * iA); }
+    if (intruder.visible) { intruder.position.set(0, BEAM_Y + (1 - iA) * 4, 0); intruder.rotation.y = live * 1.4; intruder.rotation.z = Math.sin(live * 9) * 0.05; glows.add(0, intruder.position.y, 0, 3, 3, RED, 0.5 * iA); }
 
     /* act 5 ending */
     const p5 = burned ? b : -1;
@@ -1047,7 +1057,7 @@ export async function createChamber(stage, hud) {
     const fl = Math.max(hit(4.4, t, 7) * 0.05, hit(snap, t, 6) * 0.07); const rf = (burned ? hit(BURN + 0.27, t, 5) : 0) * 0.16 + (tamper ? hit(SEVER, t, 5) * 0.13 : 0);
     post.uFlash.value.set(fl + rf, fl * 0.85 + rf * 0.12, fl * 0.5 + rf * 0.14);
     post.uAb.value = 0.06 + hit(4.4, t, 4) * 0.6 + hit(snap, t, 5) * 0.8 + lunge * 0.45 + (burned ? hit(BURN + 0.27, t, 3) * 1.6 : 0) + (tamper ? hump(28.2, 28.4, 30, 31, t) * 0.8 : 0);
-    post.uDim.value = ss(0, 0.8, t) * (1 - inhale * 0.65); post.uT.value = t; post.uXray.value = xray ? 1 : 0; floorMat.uniforms.uXray.value = xray ? 1 : 0;
+    post.uDim.value = 1 * (1 - inhale * 0.65); post.uT.value = live; post.uXray.value = xray ? 1 : 0; floorMat.uniforms.uXray.value = xray ? 1 : 0;
 
     if (lunge > 0.01 && flying) { // tactical reticle
       const x = flying.x; const k = mix(2.2, 1, easeOut(ramp(38.55, 38.95, t))); const w = 0.62 * k; const h = 0.36 * k; const c = times(WHITE, 1.4);
@@ -1058,11 +1068,11 @@ export async function createChamber(stage, hud) {
     const k = shotAt(tamper ? SHOT_TAMPER : SHOT, t);
     let tx = k[1] * S + k[2]; const track = tamper ? 0 : hump(38.1, 38.7, 40.4, 41.0, t); if (flying && track) tx = mix(tx, flying.x, track);
     const e = 1 - Math.pow(0.002, dt); orbit.x += (orbit.tx - orbit.x) * e; orbit.y += (orbit.ty - orbit.y) * e;
-    const az = (k[5] + orbit.x * 8 + Math.sin(t * 0.31) * 0.8) * Math.PI / 180; const el = clamp(k[6] + orbit.y * 6, -4, 40) * Math.PI / 180;
-    const tan = Math.tan(k[10] * Math.PI / 360); const dist = Math.max((k[7] * S + k[8]) / (tan * aspect), k[9] / tan);
+    const az = (k[5] + orbit.x * 8 + Math.sin(live * 0.31) * 0.8) * Math.PI / 180; const el = clamp(k[6] + orbit.y * 6, -4, 40) * Math.PI / 180;
+    const tan = Math.tan(k[10] * Math.PI / 360); const dist = Math.max((k[7] * S + k[8]) / (tan * aspect * (1 - 2 * frameAt.x)), k[9] / (tan * (1 - 2 * Math.abs(frameAt.y))));
     const shake = hit(7.5, t, 5) * 0.05 + (burned ? hit(BURN + 0.27, t, 2.4) * 0.12 : 0) + (tamper ? hump(28.3, 28.4, 30.4, 31, t) * 0.03 + hit(SEVER, t, 3) * 0.1 : 0);
-    const look = V(tx + Math.sin(t * 71) * shake, k[3] + Math.sin(t * 83 + 1) * shake, k[4]);
-    camera.fov = k[10]; camera.aspect = aspect; camera.updateProjectionMatrix();
+    const look = V(tx + Math.sin(live * 71) * shake, k[3] + Math.sin(live * 83 + 1) * shake, k[4]);
+    camera.fov = k[10]; camera.setViewOffset(cssW, cssH, -frameAt.x * cssW, -frameAt.y * cssH, cssW, cssH);
     camera.position.set(look.x + Math.sin(az) * Math.cos(el) * dist, look.y + Math.sin(el) * dist, look.z + Math.cos(az) * Math.cos(el) * dist); camera.lookAt(look); camera.updateMatrixWorld();
 
     glyphs.end(); lines.end(); glows.end();
@@ -1070,9 +1080,9 @@ export async function createChamber(stage, hud) {
     /* mirror pass, then the picture */
     renderer.info.reset();
     if (!hide && !small && post.uVoid.value < 1 && t > 0.2) {
-      mirror.fov = camera.fov; mirror.aspect = aspect; mirror.updateProjectionMatrix(); mirror.position.set(camera.position.x, -camera.position.y, camera.position.z); mirror.up.set(0, -1, 0); mirror.lookAt(look.x, -look.y, look.z); mirror.updateMatrixWorld();
+      mirror.fov = camera.fov; mirror.aspect = aspect * (1 + 2 * frameAt.x); mirror.updateProjectionMatrix(); mirror.position.set(camera.position.x, -camera.position.y, camera.position.z); mirror.up.set(0, -1, 0); mirror.lookAt(look.x, -look.y, look.z); mirror.updateMatrixWorld();
       floorMat.uniforms.uVP.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse);
-      const off = [...you.hidden, ...sam.hidden, far, tap, cone, you.crystal[1], sam.crystal[1]].filter((m) => m.visible && !(m === you.crystal[1] && m.position.y > 1) && !(m === sam.crystal[1] && m.position.y > 1));
+      const off = [...you.hidden, ...sam.hidden, far, tap, cone, ...[you, sam].filter((o) => o.key.position.y < 1.3).map((o) => o.key)].filter((m) => m.visible);
       off.forEach((m) => { m.visible = false; }); shared.uClipY.value = 0.0;
       renderer.setRenderTarget(mirrorRT); renderer.render(scene, mirror); renderer.setRenderTarget(null);
       off.forEach((m) => { m.visible = true; }); shared.uClipY.value = -100;
@@ -1082,7 +1092,6 @@ export async function createChamber(stage, hud) {
     /* overlay */
     const gone = burned ? 1 - ss(0.2, 0.5, b) : 1; const names = (1 - ss(0.05, 0.3, inTunnel)) * gone;
     label('you', -S, 0.62, 0, ss(7.6, 8.4, t) * names * (1 - track)); label('sam', S, 0.62, 0, ss(11.6, 12.2, t) * names * (1 - track));
-    label('tap', 0, tapY - 1.2, 1, hump(12.2, 12.8, 13.6, 13.8, t) + hump(19.6, 20, 22, 22.6, t));
     label('relay', 0, cubeY - 0.92, 0, cube > 0.6 ? 1 : 0); if (cube > 0.5) say(labels.relay, 'RELAY COPY EXPIRES IN ' + (120 - (t - 12.6)).toFixed(2) + ' s');
     const capA = lunge > 0.6 ? 1 : 0; label('capture', flying ? flying.x : 0, BEAM_Y + 0.62, 0, capA, 0, cssW < 600 ? -30 : -34); if (capA) say(labels.capture, 'CAPTURED ' + fromYou.size + ' BYTES\nNO KEY. NOT READABLE.');
     label('nonce', (t < 42 ? -1 : 1) * (S - 1.95), BEAM_Y + 0.95, 0, tamper ? 0 : Math.max(hump(35.6, 35.9, 37.6, 37.9, t), hump(43.3, 43.5, 44.2, 44.5, t)), 0, -6);
@@ -1098,6 +1107,7 @@ export async function createChamber(stage, hud) {
 
   resize();
   setXray(false);
+  await renderer.compileAsync(scene, camera);
   return {
     draw, resize, setXray, orbit, sound: makeSound(), cues,
     settling: () => Math.abs(orbit.tx - orbit.x) + Math.abs(orbit.ty - orbit.y) > 0.004,
