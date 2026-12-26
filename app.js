@@ -224,174 +224,6 @@
     }
   }
 
-  /* ---------- Scroll-Driven Cipher Bridges ---------- */
-  const bridgeCanvases = Array.from(document.querySelectorAll(".px-scroll-bridge"));
-  if (bridgeCanvases.length) {
-    function resolveBridgeColor(token) {
-      if (token === "bg") return readCssToken("--bg", "#0b0c0e");
-      if (token === "bg-alt") return readCssToken("--bg-alt", "#0b0c0e");
-      if (token === "footer") return readCssToken("--footer-bg", "#07090c");
-      return token || readCssToken("--bg", "#0b0c0e");
-    }
-
-    function resolveBridgeAccent(name) {
-      const pal = sitePalette();
-      if (name === "sand") return [pal.sand, pal.mint];
-      if (name === "crimson") return [pal.burn, pal.sand];
-      return [pal.mint, pal.sand];
-    }
-
-    const bridges = bridgeCanvases.map(function (cv, idx) {
-      return {
-        cv: cv,
-        ctx: cv.getContext("2d"),
-        fromToken: cv.getAttribute("data-from") || "bg",
-        toToken: cv.getAttribute("data-to") || "bg-alt",
-        accentName: cv.getAttribute("data-accent") || "mint",
-        phase: idx * 1.15,
-        w: 0,
-        h: 0,
-        cell: 7,
-        lastP: -1
-      };
-    }).filter(function (b) { return !!b.ctx; });
-
-    // One line of text turns into ciphertext as the reader scrolls past it.
-    const BRIDGE_TEXT = "your message is readable here   only your keys open it   ";
-
-    function drawBridge(b, progress, force) {
-      const p = clamp01(progress);
-      if (!force && Math.abs(p - b.lastP) < 0.002) return;
-      b.lastP = p;
-
-      const ctx = b.ctx;
-      const w = b.w;
-      const h = b.h;
-      const cell = w < 600 ? 13 : 16;
-      const cols = Math.ceil(w / cell);
-      const accent = resolveBridgeAccent(b.accentName)[0];
-      const pal = sitePalette();
-      const front = smooth((p - 0.12) / 0.62) * (cols + 5);
-      const tick = Math.floor(p * 60);
-      const mid = Math.round(h / 2);
-
-      ctx.fillStyle = resolveBridgeColor(b.fromToken);
-      ctx.fillRect(0, 0, w, mid);
-      ctx.fillStyle = resolveBridgeColor(b.toToken);
-      ctx.fillRect(0, mid, w, h - mid);
-
-      const band = 30;
-      ctx.fillStyle = resolveBridgeColor("footer");
-      ctx.fillRect(0, mid - band / 2, w, band);
-      ctx.fillStyle = rgba(pal.dim, 0.2);
-      ctx.fillRect(0, mid - band / 2, w, 1);
-      ctx.fillRect(0, mid + band / 2 - 1, w, 1);
-
-      ctx.font = "500 13px 'IBM Plex Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      for (let c = 0; c < cols; c++) {
-        const gap = front - c;
-        const x = (c + 0.5) * cell;
-        if (gap <= 0) {
-          ctx.fillStyle = rgba(pal.dim, 0.62);
-          ctx.fillText(BRIDGE_TEXT[c % BRIDGE_TEXT.length], x, mid + 1);
-        } else if (gap < 5) {
-          ctx.fillStyle = rgba(accent, 0.16);
-          ctx.fillRect(c * cell, mid - band / 2 + 1, cell, band - 2);
-          ctx.fillStyle = rgba(accent, 1);
-          ctx.fillText(cipherGlyph(c * 31 + tick * 17 + 5), x, mid + 1);
-        } else {
-          ctx.fillStyle = rgba(accent, 0.72);
-          ctx.fillText(cipherGlyph(c * 131 + Math.round(b.phase * 100) + 9), x, mid + 1);
-        }
-      }
-    }
-
-    function sizeBridges() {
-      const vh = window.innerHeight || 900;
-      bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        const box = fitCanvas(b.cv, b.ctx);
-        b.w = box.w;
-        b.h = box.h;
-        // Snap cells to device pixels so fractional DPR never shows seams.
-        b.cell = Math.round((box.w < 600 ? 6 : 7) * box.dpr) / box.dpr;
-        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, true);
-      });
-    }
-
-    let bridgeRaf = 0;
-    function updateBridgesOnScroll() {
-      bridgeRaf = 0;
-      const vh = window.innerHeight || 900;
-      bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        if (rect.bottom < -120 || rect.top > vh + 120) return;
-        const p = (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, false);
-      });
-    }
-
-    sizeBridges();
-    themeRedraws.push(function () {
-      const vh = window.innerHeight || 900;
-      bridges.forEach(function (b) {
-        const rect = b.cv.getBoundingClientRect();
-        const p = reducedMotion ? 0.5 : (vh - rect.top) / (vh + rect.height);
-        drawBridge(b, p, true);
-      });
-    });
-    window.addEventListener("resize", sizeBridges, { passive: true });
-    if (!reducedMotion) {
-      window.addEventListener("scroll", function () {
-        if (!bridgeRaf) {
-          bridgeRaf = requestAnimationFrame(updateBridgesOnScroll);
-        }
-      }, { passive: true });
-    }
-  }
-
-  /* ---------- Crafted Section Reveal Entrances ---------- */
-  // Native view() timelines own apertures and section heads. Dropping data-reveal hands them over.
-  const nativeTimelines = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline", "view()"));
-  if (nativeTimelines) {
-    document.querySelectorAll(".cinema-aperture[data-reveal], .section-head[data-reveal]").forEach(function (el) {
-      el.removeAttribute("data-reveal");
-    });
-  }
-  const revealNodes = Array.from(document.querySelectorAll("[data-reveal]"));
-  if (revealNodes.length && !reducedMotion && "IntersectionObserver" in window) {
-    document.documentElement.classList.add("has-reveal");
-    const vhInit = window.innerHeight || 900;
-    const pending = [];
-
-    revealNodes.forEach(function (el) {
-      const r = el.getBoundingClientRect();
-      if (r.top < vhInit * 0.96) {
-        el.classList.add("is-revealed");
-      } else {
-        pending.push(el);
-      }
-    });
-
-    if (pending.length) {
-      const revealObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-            entry.target.classList.add("is-revealed");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.05, rootMargin: "0px 0px -24px 0px" });
-
-      pending.forEach(function (el) {
-        revealObserver.observe(el);
-      });
-    }
-  }
-
   /* ---------- Interactive Hero Simulator + Compact Theme Theater ---------- */
   const simShell = document.getElementById("simShell");
   const simCanvas = document.getElementById("simCanvas");
@@ -1263,7 +1095,7 @@
     runBenchBtn.addEventListener("click", runLiveWebCryptoBench);
   }
 
-  /* ---------- Pinned Volatile Lifecycle Vault ---------- */
+  /* ---------- How it works: clock-driven walkthrough ---------- */
   const lcTrack = document.getElementById("lifecycleTrack");
   const lcSticky = document.getElementById("lifecycleSticky");
   const lcStage = document.getElementById("lifecycleStage");
@@ -1276,9 +1108,15 @@
     const vaultRingArc = document.getElementById("vaultRingArc");
     const picks = Array.from(document.querySelectorAll("[data-stage-pick]"));
     const cards = Array.from(document.querySelectorAll("[data-stage-card]"));
+    const playBtn = document.getElementById("howPlay");
+    const bars = cards.map(function (card) {
+      const bar = document.createElement("span");
+      bar.className = "chapter-bar";
+      bar.setAttribute("aria-hidden", "true");
+      card.appendChild(bar);
+      return bar;
+    });
 
-    // Keep identical to the pinning media query in styles.css.
-    const pinQuery = window.matchMedia("(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)");
     const STAGES = [
       { title: "Session keys", mem: "SESSION ONLY" },
       { title: "Exchange invites", mem: "SESSION ONLY" },
@@ -1286,7 +1124,7 @@
       { title: "End the room", mem: "CHAT CLOSED" }
     ];
     // Progress each stage tab lands on: the most legible frame of that stage.
-    const HOLD = [0.2, 0.43, 0.7, 0.985];
+    const HOLD = [0.2, 0.465, 0.7, 0.985];
     const SAS = "48291 07364 91528 60417 32895 14062 77319 85240 61903 24581 93047 56128".split(" ");
     const HEX = "0123456789ABCDEF";
     const TAU = Math.PI * 2;
@@ -1314,12 +1152,11 @@
     let g = null;
     let shown = 0;
     let stageNow = 0;
-    let stickyTop = 90;
-    // Stacked layout (phones): the scene plays on a clock, never on scroll speed.
+    // The scene plays on a clock. Scroll position never moves it.
     const STEP_MS = 5000;
     const END_MS = STEP_MS * 4;
     let clock = 0;
-    let stopAt = END_MS;
+    let playing = !reducedMotion;
     let lastTick = 0;
     let visible = !("IntersectionObserver" in window);
     let raf = 0;
@@ -1346,7 +1183,6 @@
         dial: Math.min(W * 0.36, H * 0.37),
         dialSmall: Math.min(H * 0.37, W / 2 - pad - vw)
       };
-      stickyTop = parseFloat(getComputedStyle(lcSticky).top) || 90;
     }
 
     /* Drawing primitives */
@@ -1436,7 +1272,7 @@
       for (let i = 0; i < 32; i++) {
         const on = i / 32 < fill;
         const a = (i / 32) * TAU + spin;
-        const len = (i * i + (dir > 0 ? 1 : 2)) % 3 === 0 ? R * 0.3 : R * 0.16;
+        const len = i % 4 === 0 ? R * 0.26 : R * 0.15;
         line(
           cx + Math.cos(a) * R, cy + Math.sin(a) * R,
           cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len),
@@ -1547,10 +1383,11 @@
 
       const gate = smooth((q - 0.2) / 0.14);
       const from = g.cx + r;
-      const to = g.bx + g.vw * 0.5;
-      const pw = g.small ? 20 : 42;
-      for (let i = 0; i < 3; i++) {
-        const f = (t * 0.00026 + i / 3) % 1;
+      const to = g.bx - (g.small ? 10 : 21);
+      const pw = g.small ? 14 : 24;
+      const count = to - from < 90 ? 1 : 2;
+      for (let i = 0; i < count; i++) {
+        const f = (t * 0.00036 + i / count) % 1;
         const a = gate * Math.min(1, f * 6, (1 - f) * 6);
         const x = from + (to - from) * f;
         for (let s = 1; s <= 3; s++) {
@@ -1716,7 +1553,7 @@
         ctx.restore();
       }
 
-      // Pure function of scroll progress, so scrolling back up reassembles the vault.
+      // Pure function of the scene clock.
       particles.forEach(function (pt, i) {
         const ox = pt.zone === 0 ? g.ax + pt.a * g.vw
           : pt.zone === 1 ? g.bx + pt.a * g.vw
@@ -1799,21 +1636,9 @@
       });
     }
 
-    function pinTravel() {
-      return Math.max(1, lcTrack.offsetHeight - lcSticky.offsetHeight);
-    }
-
-    function targetProgress() {
-      if (pinQuery.matches) {
-        return clamp01((stickyTop - lcTrack.getBoundingClientRect().top) / pinTravel());
-      }
-      return clockProgress();
-    }
-
     // Each step: 60% of its time to reach the legible frame, 30% holding it, 10% leaving.
     function clockProgress() {
-      if (clock >= stopAt) return HOLD[Math.round(stopAt / STEP_MS) - 1];
-      const idx = Math.floor(clock / STEP_MS);
+      const idx = Math.min(3, Math.floor(clock / STEP_MS));
       const q = clock / STEP_MS - idx;
       const from = idx * 0.25;
       if (q < 0.6) return from + (HOLD[idx] - from) * (q / 0.6);
@@ -1824,18 +1649,16 @@
     function tick(now) {
       const dt = Math.min(100, Math.max(0, now - lastTick));
       lastTick = now;
-      if (pinQuery.matches || reducedMotion || clock >= stopAt) return;
-      const box = lcCanvas.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const seen = Math.min(box.bottom, vh) - Math.max(box.top, 0);
-      if (seen >= Math.min(box.height, vh) * 0.6) clock = Math.min(stopAt, clock + dt);
+      if (playing && visible) clock = (clock + dt) % END_MS;
     }
 
     function paint(now) {
       if (!g) return;
       tick(now);
-      shown = targetProgress();
-      setStage(Math.min(3, Math.floor(shown * 4)));
+      shown = clockProgress();
+      const idx = Math.min(3, Math.floor(clock / STEP_MS));
+      setStage(idx);
+      if (bars[idx]) bars[idx].style.transform = "scaleX(" + (clock / STEP_MS - idx).toFixed(4) + ")";
       if (vaultRingArc) vaultRingArc.setAttribute("stroke-dashoffset", (100 - shown * 100).toFixed(1));
       drawScene(shown, reducedMotion ? 4000 : now);
     }
@@ -1843,7 +1666,7 @@
     function loop(now) {
       raf = 0;
       paint(now);
-      if (visible && !reducedMotion) raf = requestAnimationFrame(loop);
+      if (visible && playing) raf = requestAnimationFrame(loop);
     }
 
     function wake() {
@@ -1853,22 +1676,24 @@
     picks.forEach(function (btn) {
       btn.addEventListener("click", function () {
         const idx = Number(btn.getAttribute("data-stage-pick"));
-        if (pinQuery.matches) {
-          const trackTop = lcTrack.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: trackTop - stickyTop + HOLD[idx] * pinTravel(), behavior: "smooth" });
-          return;
-        }
-        // A tapped step plays once and stays put.
-        stopAt = (idx + 1) * STEP_MS;
-        clock = reducedMotion ? stopAt : idx * STEP_MS;
+        // While playing, a chosen step restarts and carries on. While paused, it shows its clearest frame.
+        clock = (idx + (playing ? 0 : 0.7)) * STEP_MS;
+        lastTick = performance.now();
         wake();
       });
     });
 
-    if (reducedMotion) {
-      stopAt = STEP_MS;
-      clock = stopAt;
+    function setPlaying(on) {
+      playing = on;
+      lcStage.setAttribute("data-playing", String(on));
+      if (playBtn) playBtn.setAttribute("aria-label", on ? "Pause animation" : "Play animation");
+      lastTick = performance.now();
+      wake();
     }
+    if (playBtn) playBtn.addEventListener("click", function () { setPlaying(!playing); });
+
+    if (!playing) clock = STEP_MS * 0.7;
+    setPlaying(playing);
     measure();
     paint(performance.now());
     themeRedraws.push(function () {
@@ -1888,93 +1713,13 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[entries.length - 1].isIntersecting;
-        // Finished and scrolled away: play from the start next time.
-        if (!visible && !reducedMotion && clock >= stopAt) {
-          clock = 0;
-          stopAt = END_MS;
-        }
+        lastTick = performance.now();
         wake();
       }).observe(lcCanvas);
     } else {
       wake();
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(wake);
-  }
-
-  /* ---------- Cipher Reveal Headings ---------- */
-  const CIPHER_GLYPHS = "0123456789ABCDEF#/%*";
-
-  function decodeHeading(heading) {
-    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-
-    const total = heading.textContent.length;
-    const words = [];
-    const holders = [];
-    let offset = 0;
-
-    nodes.forEach(function (node) {
-      const holder = document.createElement("span");
-      node.nodeValue.split(/(\s+)/).forEach(function (part) {
-        if (!part.trim()) {
-          holder.appendChild(document.createTextNode(part));
-        } else {
-          const word = document.createElement("span");
-          const actual = document.createElement("span");
-          const fake = document.createElement("span");
-          word.className = "cipher-word";
-          actual.className = "cipher-real";
-          fake.className = "cipher-fake";
-          fake.setAttribute("aria-hidden", "true");
-          actual.textContent = part;
-          word.appendChild(actual);
-          word.appendChild(fake);
-          holder.appendChild(word);
-          words.push({ fake: fake, text: part, at: offset });
-        }
-        offset += part.length;
-      });
-      node.replaceWith(holder);
-      holders.push([holder, node]);
-    });
-
-    const start = performance.now();
-    let lastStep = -1;
-    function step(now) {
-      const k = clamp01((now - start) / 580);
-      if (k >= 1) {
-        holders.forEach(function (pair) { pair[0].replaceWith(pair[1]); });
-        return;
-      }
-      const tick = Math.floor((now - start) / 40);
-      if (tick !== lastStep) {
-        lastStep = tick;
-        words.forEach(function (word) {
-          const solved = Math.max(0, Math.floor(k * total) - word.at);
-          let out = word.text.slice(0, solved);
-          while (out.length < word.text.length) {
-            out += CIPHER_GLYPHS[Math.floor(Math.random() * CIPHER_GLYPHS.length)];
-          }
-          word.fake.textContent = out;
-        });
-      }
-      requestAnimationFrame(step);
-    }
-    step(start);
-  }
-
-  if (!reducedMotion && "IntersectionObserver" in window) {
-    const cipherObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        cipherObserver.unobserve(entry.target);
-        decodeHeading(entry.target);
-      });
-    }, { threshold: 0.5, rootMargin: "0px 0px -10% 0px" });
-    document.querySelectorAll("[data-cipher-heading]").forEach(function (heading) {
-      cipherObserver.observe(heading);
-    });
   }
 
   /* ---------- Floating Chapter Dock ---------- */
