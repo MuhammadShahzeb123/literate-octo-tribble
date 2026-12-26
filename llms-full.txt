@@ -1,6 +1,8 @@
 # Ephemeral Chat
 
-Invite someone to an encrypted room in your browser. No account to create and no chat history to clear.
+Complete privacy. Nothing saved. Works anywhere you can open a modern browser.
+
+Invite someone to an encrypted room in your browser. No account to create and no chat history to clear. If you download the app or a file, it stays on your device or PC until you delete it.
 
 [Open a private room](./app.html) · [Desktop options](./#platforms) · [Client source](https://github.com/nexuslinkproductions/ephemeral-chat)
 

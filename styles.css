@@ -1526,25 +1526,21 @@ html[data-site-theme="light"] .sim-frame {
   border-radius: var(--rb-r-xl);
 }
 
-/* Keep this query identical to pinQuery in app.js. */
-@media (min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
-  .lifecycle-track {
-    min-height: 270vh;
-  }
+/* How it works plays on a clock. The stage is never pinned to scroll. */
+.lifecycle-track,
+.lifecycle-sticky {
+  min-height: 0;
+  position: static;
+  top: auto;
+}
 
-  .lifecycle-sticky {
-    position: sticky;
-    top: calc(var(--bar) + 18px);
-  }
+.chapter-card[data-active="false"] {
+  opacity: 0.78;
+}
 
-  .chapter-card[data-active="false"] {
-    opacity: 0.78;
-  }
-
-  .chapter-card[data-active="false"]:hover,
-  .chapter-card[data-active="false"]:focus-within {
-    opacity: 1;
-  }
+.chapter-card[data-active="false"]:hover,
+.chapter-card[data-active="false"]:focus-within {
+  opacity: 1;
 }
 
 /* Short laptops: tighten the stage so it clears the floating dock. */

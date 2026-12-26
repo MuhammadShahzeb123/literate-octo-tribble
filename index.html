@@ -6,19 +6,19 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
-<title>Ephemeral Chat | Private chat with no saved history</title>
+<meta name="description" content="Complete privacy. Nothing saved. Open an encrypted room in your browser, compare safety codes, and leave no chat history. Works anywhere you can open a modern browser.">
+<title>Ephemeral Chat | Complete privacy. Nothing saved.</title>
 <link rel="canonical" href="https://ephemeral.nexuslink.gg/">
 <link rel="alternate" type="text/markdown" href="./index.md">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ephemeral Chat">
-<meta property="og:title" content="Ephemeral Chat | Private chat with no saved history">
-<meta property="og:description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
+<meta property="og:title" content="Ephemeral Chat | Complete privacy. Nothing saved.">
+<meta property="og:description" content="Open an encrypted room in your browser. Nothing is saved. Compare safety codes, then talk. Works anywhere you can open a modern browser.">
 <meta property="og:url" content="https://ephemeral.nexuslink.gg/">
 <meta property="og:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Ephemeral Chat | Private chat with no saved history">
-<meta name="twitter:description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
+<meta name="twitter:title" content="Ephemeral Chat | Complete privacy. Nothing saved.">
+<meta name="twitter:description" content="Open an encrypted room in your browser. Nothing is saved. Compare safety codes, then talk. Works anywhere you can open a modern browser.">
 <meta name="twitter:image" content="https://ephemeral.nexuslink.gg/img/live-proof-poster.webp">
 <script type="application/ld+json">{
   "@context": "https://schema.org",
@@ -27,8 +27,8 @@
       "@type": "WebPage",
       "@id": "https://ephemeral.nexuslink.gg/#webpage",
       "url": "https://ephemeral.nexuslink.gg/",
-      "name": "Ephemeral Chat | Private chat with no saved history",
-      "description": "Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.",
+      "name": "Ephemeral Chat | Complete privacy. Nothing saved.",
+      "description": "Open an encrypted room in your browser. Nothing is saved. Compare safety codes, then talk.",
       "inLanguage": "en",
       "datePublished": "2026-12-01",
       "dateModified": "2026-12-25",
@@ -252,11 +252,13 @@
     <canvas class="hero-ambient" id="heroAmbient" aria-hidden="true"></canvas>
     <div class="container hero-grid">
       <div class="hero-copy">
-        <h1 id="hero-title">Private chat.<br>No saved history.</h1>
-        <p class="hero-sub">Open a room. Send one invite. Your messages are encrypted before they leave your device.</p>
+        <p class="hero-kicker">End-to-end encrypted. No account.</p>
+        <h1 id="hero-title">Complete privacy.<br>Nothing saved.<br>Works anywhere.*</h1>
+        <p class="hero-sub">Open a room in your browser. Send one invite. Your messages are encrypted on your device before they leave it.</p>
+        <p class="hero-note" id="hero-note">*Works in a modern browser and on desktop. If you download the app or a file, it stays on your device or PC until you delete it.</p>
         <div class="hero-cta-row">
           <a class="btn btn-primary" href="./app.html">Open a room</a>
-          <button class="btn btn-secondary" type="button" id="studioShortcut" aria-controls="appearanceStudio">Try the demo</button>
+          <button class="btn btn-secondary" type="button" id="studioShortcut" aria-controls="appearanceStudio" aria-expanded="false">Try the demo</button>
         </div>
       </div>
 
@@ -299,7 +301,10 @@
 
     <div class="container studio-frame">
       <details class="appearance-studio" id="appearanceStudio">
-        <summary><span class="studio-text"><strong>Demo room</strong><small>14 themes</small></span><span class="studio-plus" aria-hidden="true"></span></summary>
+        <summary>
+          <span class="studio-text"><strong>Open the demo room</strong><small>Click to preview 14 chat themes</small></span>
+          <span class="studio-cta">Open demo</span>
+        </summary>
         <div class="studio-body">
       <div class="demo-instrument"><div class="sim-frame" id="simShell" data-sim-theme="mineral-dusk" data-sim-state="live" aria-label="Demo chat room">
         <canvas class="sim-canvas" id="simCanvas" aria-hidden="true"></canvas>
@@ -412,13 +417,15 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="how-title" data-cipher-heading>How it works</h2>
-        <p class="section-lead">Four steps, from new keys to a closed room.</p>
+        <p class="section-lead">Four steps from new keys to a closed room. The preview plays on its own. Click any step to jump.</p>
+        <p class="how-status" id="howStatus" aria-live="polite">Step 1 of 4 · Open a room</p>
       </div>
 
       <div class="lifecycle-track" id="lifecycleTrack">
         <div class="lifecycle-sticky" id="lifecycleSticky">
           <div class="lifecycle-stage" id="lifecycleStage" data-stage="0">
             <div class="vault-stage">
+              <progress class="how-progress" id="howProgressBar" max="100" value="0" aria-hidden="true"></progress>
               <div class="vault-view">
                 <canvas class="vault-canvas" id="lifecycleCanvas" role="img" aria-label="Animation of a room: two browsers make keys, exchange encrypted packets, match a 60-digit safety code, then delete the keys"></canvas>
               </div>
@@ -460,7 +467,7 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="platforms-title" data-cipher-heading>Get the app</h2>
-        <p class="section-lead">It runs in your browser. Desktop launchers open it in its own window.</p>
+        <p class="section-lead">Start in the browser. Desktop launchers open the same room in its own window.</p>
       </div>
 
       <div class="platform-hub cinema-aperture" data-reveal>
@@ -477,7 +484,7 @@
             <div class="panel-top">
               <div>
                 <h3>Browser</h3>
-                <p>Nothing to install. Tested mainly in Chrome, Brave and Edge.</p>
+                <p>Nothing to install. Open a room now in Chrome, Brave or Edge.</p>
               </div>
               <div class="panel-actions">
                 <a class="btn btn-secondary" href="./app.html">Open a room</a>
@@ -594,7 +601,7 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="sovereign-title" data-cipher-heading>Group rooms</h2>
-        <p class="section-lead">In preview, for 3 to 16 people. Public rooms are one-to-one.</p>
+        <p class="section-lead">Preview for 3 to 16 people. Public rooms stay one-to-one, with no central chat history.</p>
       </div>
 
       <div class="sovereign-grid">
@@ -695,7 +702,7 @@
     <div class="container">
       <div class="section-head" data-reveal>
         <h2 id="security-title" data-cipher-heading>Privacy</h2>
-        <p class="section-lead">It can't stop screenshots or protect a compromised device.</p>
+        <p class="section-lead">Messages stay between the two of you. Screenshots, copies and a compromised device are outside that protection.</p>
       </div>
 
       <div class="table-wrap cinema-aperture" role="region" aria-label="Privacy and limits" tabindex="0" data-reveal>
@@ -853,7 +860,8 @@
 
 <footer class="site-footer">
   <div class="container">
-    <p class="footer-signature">Built by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a> in Gozo, Malta. Founders: Marcel Spatz and Aleksejs Zuravlovs. Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a> | Mon-Fri 09:00-18:00 CET | <a href="https://www.google.com/maps/search/?api=1&amp;query=36.0444,14.2512" rel="noopener">Gozo Map</a></p>
+    <p class="footer-signature">Built by <a href="https://nexuslink.gg/" rel="noopener">Nexus Link</a> in Gozo, Malta. Founders: Marcel Spatz and Aleksejs Zuravlovs.</p>
+    <p class="footer-support">Support: <a href="mailto:contact@nexuslink.gg">contact@nexuslink.gg</a> | <a href="tel:+35679974209">+356 79974209</a> | Mon-Fri 09:00-18:00 CET | <a href="https://www.google.com/maps/search/?api=1&amp;query=36.0444,14.2512" rel="noopener">Gozo Map</a></p>
   </div>
   <div class="container footer-grid">
     <div class="footer-brand">
@@ -861,7 +869,7 @@
         <img class="brand-mark" src="./img/triquetra-icon.svg" alt="" width="26" height="26">
         <span class="brand-name">Ephemeral Chat</span>
       </div>
-      <p>Private browser rooms with no saved chat history.</p>
+      <p>Complete privacy. Nothing saved. Open a room and talk.</p>
     </div>
 
     <div class="footer-col">
@@ -895,7 +903,7 @@
 
   <div class="container footer-bottom">
     <span>Ephemeral Chat v3.3.0 by Nexus Link (Gozo, Malta) | Updated 2026-12-25</span>
-    <span>No account. No saved chat history.</span>
+    <span>No account. Nothing saved.</span>
   </div>
 </footer>
 </body>

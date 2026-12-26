@@ -27,7 +27,7 @@ assert 'href="#themes"' not in page and 'data-dock-jump="themes"' not in page
 assert 'appearanceStudio' in d.ids and 'studioShortcut' in d.ids
 assert len([a for t,a in d.nodes if t=='h1'])==1
 assert (R/'wasm/eph_frame.wasm').read_bytes()[:4]==b'\x00asm'
-assert hashlib.sha256(app.replace('<link rel="stylesheet" href="./client-mobile.css">','').encode()).hexdigest()=='5b581a580344b5e8ed680f01123838f04d60e18ff3bf99e42462379abba66129'
+assert hashlib.sha256(app.replace('<link rel="stylesheet" href="./client-mobile.css">','').encode()).hexdigest()=='76dbcf0cb3c10506e5eabbef716ee382e959ae4f96e66df0750992f931f622e0'
 for unit in re.findall(r'<script type="application/ld\+json">([\s\S]*?)</script>',page):json.loads(unit)
 with ZipFile(R/'downloads/ephemeral-chat-client.zip') as z:
     assert z.testzip() is None

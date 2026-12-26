@@ -3630,9 +3630,15 @@ const APP_BUILD_SHA256 = 'ef5c264964eea22b49f3a3c7b513c5377a0d604ea6c0d63423e861
 const LAUNCHER_RAW = 'https://raw.githubusercontent.com/nexuslinkproductions/ephemeral-chat/main/';
 
 const VPS_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-// Zero external network: no STUN server, no CDN. Host candidates are gathered
-// as mDNS (.local) addresses by the browser, which keeps every byte on the LAN.
-const PEER_CFG = { iceCandidatePoolSize: 2 };
+// STUN lets two browsers find each other across NATs. Message contents still
+// travel only on the peer-to-peer data channel after the handshake.
+const PEER_CFG = {
+  iceServers: [
+    { urls: 'stun:stun.cloudflare.com:3478' },
+    { urls: 'stun:stun.l.google.com:19302' }
+  ],
+  iceCandidatePoolSize: 2
+};
 
 // ---- state ----
 let phase = 'forge';
@@ -3811,7 +3817,7 @@ function newPeer() {
 function iceDone(p) {
   return new Promise((resolve) => {
     if (p.iceGatheringState === 'complete') return resolve();
-    const to = setTimeout(done, 2500);
+    const to = setTimeout(done, 4000);
     function done() { p.removeEventListener('icegatheringstatechange', check); clearTimeout(to); resolve(); }
     function check() { if (p.iceGatheringState === 'complete') done(); }
     p.addEventListener('icegatheringstatechange', check);
@@ -4163,7 +4169,9 @@ async function autoJoinRelay(slot, wrapBytes) {
     }
     setMode('relay');
     setRRole('join');
-    relayUrl = location.origin;
+    const qs = new URLSearchParams(location.search);
+    relayUrl = qs.get('signal') || qs.get('relay') || location.origin;
+    if (el.relayUrl) el.relayUrl.value = relayUrl;
     relaySlot = slot;
     relayWrapBytes = wrapBytes;
     await relayJoinBySlot();
@@ -4511,6 +4519,9 @@ async function handleHash() {
   }
   const sf = parseSlotFragment(h);
   if (sf) {
+    const qs = new URLSearchParams(location.search);
+    // v4 invite links carry ?signal= and are joined by eph-v4.js over WebSocket.
+    if ((qs.get('signal') || qs.get('relay') || '').trim()) return;
     try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
     await autoJoinRelay(sf.slot, sf.wrapBytes);
   }

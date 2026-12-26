@@ -1277,14 +1277,14 @@
     const picks = Array.from(document.querySelectorAll("[data-stage-pick]"));
     const cards = Array.from(document.querySelectorAll("[data-stage-card]"));
 
-    // Keep identical to the pinning media query in styles.css.
-    const pinQuery = window.matchMedia("(min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference)");
     const STAGES = [
-      { title: "Session keys", mem: "SESSION ONLY" },
-      { title: "Exchange invites", mem: "SESSION ONLY" },
-      { title: "Compare codes", mem: "SESSION ONLY" },
-      { title: "End the room", mem: "CHAT CLOSED" }
+      { title: "Session keys", mem: "SESSION ONLY", name: "Open a room" },
+      { title: "Exchange invites", mem: "SESSION ONLY", name: "Invite the other person" },
+      { title: "Compare codes", mem: "SESSION ONLY", name: "Compare your safety codes" },
+      { title: "End the room", mem: "CHAT CLOSED", name: "End the room" }
     ];
+    const howStatus = document.getElementById("howStatus");
+    const howProgressBar = document.getElementById("howProgressBar");
     // Progress each stage tab lands on: the most legible frame of that stage.
     const HOLD = [0.2, 0.43, 0.7, 0.985];
     const SAS = "48291 07364 91528 60417 32895 14062 77319 85240 61903 24581 93047 56128".split(" ");
@@ -1314,14 +1314,15 @@
     let g = null;
     let shown = 0;
     let stageNow = 0;
-    let stickyTop = 90;
-    // Stacked layout (phones): the scene plays on a clock, never on scroll speed.
-    const STEP_MS = 5000;
+    // Clock-driven playback. Scroll position never advances the scene.
+    const STEP_MS = 4600;
     const END_MS = STEP_MS * 4;
+    const HOLD_MS = 7200;
     let clock = 0;
-    let stopAt = END_MS;
+    let holdUntil = 0;
     let lastTick = 0;
     let visible = !("IntersectionObserver" in window);
+    let hovering = false;
     let raf = 0;
 
     function measure() {
@@ -1346,7 +1347,6 @@
         dial: Math.min(W * 0.36, H * 0.37),
         dialSmall: Math.min(H * 0.37, W / 2 - pad - vw)
       };
-      stickyTop = parseFloat(getComputedStyle(lcSticky).top) || 90;
     }
 
     /* Drawing primitives */
@@ -1791,6 +1791,7 @@
       lcStage.setAttribute("data-stage", String(idx));
       if (vaultTitle) vaultTitle.textContent = STAGES[idx].title;
       if (vaultMem) vaultMem.textContent = STAGES[idx].mem;
+      if (howStatus) howStatus.textContent = "Step " + (idx + 1) + " of 4 · " + STAGES[idx].name;
       picks.forEach(function (btn) {
         btn.setAttribute("aria-pressed", btn.getAttribute("data-stage-pick") === String(idx) ? "true" : "false");
       });
@@ -1799,22 +1800,11 @@
       });
     }
 
-    function pinTravel() {
-      return Math.max(1, lcTrack.offsetHeight - lcSticky.offsetHeight);
-    }
-
-    function targetProgress() {
-      if (pinQuery.matches) {
-        return clamp01((stickyTop - lcTrack.getBoundingClientRect().top) / pinTravel());
-      }
-      return clockProgress();
-    }
-
     // Each step: 60% of its time to reach the legible frame, 30% holding it, 10% leaving.
     function clockProgress() {
-      if (clock >= stopAt) return HOLD[Math.round(stopAt / STEP_MS) - 1];
-      const idx = Math.floor(clock / STEP_MS);
-      const q = clock / STEP_MS - idx;
+      const looped = ((clock % END_MS) + END_MS) % END_MS;
+      const idx = Math.min(3, Math.floor(looped / STEP_MS));
+      const q = looped / STEP_MS - idx;
       const from = idx * 0.25;
       if (q < 0.6) return from + (HOLD[idx] - from) * (q / 0.6);
       if (q < 0.9 || idx === 3) return HOLD[idx];
@@ -1824,19 +1814,19 @@
     function tick(now) {
       const dt = Math.min(100, Math.max(0, now - lastTick));
       lastTick = now;
-      if (pinQuery.matches || reducedMotion || clock >= stopAt) return;
-      const box = lcCanvas.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const seen = Math.min(box.bottom, vh) - Math.max(box.top, 0);
-      if (seen >= Math.min(box.height, vh) * 0.6) clock = Math.min(stopAt, clock + dt);
+      if (reducedMotion || !visible || hovering) return;
+      if (holdUntil && now < holdUntil) return;
+      holdUntil = 0;
+      clock += dt;
     }
 
     function paint(now) {
       if (!g) return;
       tick(now);
-      shown = targetProgress();
+      shown = reducedMotion ? HOLD[stageNow] : clockProgress();
       setStage(Math.min(3, Math.floor(shown * 4)));
       if (vaultRingArc) vaultRingArc.setAttribute("stroke-dashoffset", (100 - shown * 100).toFixed(1));
+      if (howProgressBar) howProgressBar.value = Math.round(shown * 100);
       drawScene(shown, reducedMotion ? 4000 : now);
     }
 
@@ -1853,21 +1843,23 @@
     picks.forEach(function (btn) {
       btn.addEventListener("click", function () {
         const idx = Number(btn.getAttribute("data-stage-pick"));
-        if (pinQuery.matches) {
-          const trackTop = lcTrack.getBoundingClientRect().top + window.scrollY;
-          window.scrollTo({ top: trackTop - stickyTop + HOLD[idx] * pinTravel(), behavior: "smooth" });
-          return;
-        }
-        // A tapped step plays once and stays put.
-        stopAt = (idx + 1) * STEP_MS;
-        clock = reducedMotion ? stopAt : idx * STEP_MS;
+        clock = idx * STEP_MS + STEP_MS * 0.72;
+        holdUntil = performance.now() + HOLD_MS;
+        stageNow = -1;
+        setStage(idx);
         wake();
       });
     });
 
+    lcStage.addEventListener("pointerenter", function () { hovering = true; });
+    lcStage.addEventListener("pointerleave", function () { hovering = false; lastTick = performance.now(); });
+    lcStage.addEventListener("focusin", function () { hovering = true; });
+    lcStage.addEventListener("focusout", function (e) {
+      if (!lcStage.contains(e.relatedTarget)) { hovering = false; lastTick = performance.now(); }
+    });
+
     if (reducedMotion) {
-      stopAt = STEP_MS;
-      clock = stopAt;
+      clock = STEP_MS * 0.72;
     }
     measure();
     paint(performance.now());
@@ -1888,11 +1880,7 @@
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[entries.length - 1].isIntersecting;
-        // Finished and scrolled away: play from the start next time.
-        if (!visible && !reducedMotion && clock >= stopAt) {
-          clock = 0;
-          stopAt = END_MS;
-        }
+        lastTick = performance.now();
         wake();
       }).observe(lcCanvas);
     } else {

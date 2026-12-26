@@ -6,7 +6,10 @@
   const toggle = document.getElementById('navToggle');
   if (studio && shortcut) {
     const summary = studio.querySelector('summary');
-    studio.addEventListener('toggle', () => shortcut.setAttribute('aria-expanded', String(studio.open)));
+    const cta = studio.querySelector('.studio-cta');
+    const syncCta = () => { if (cta) cta.textContent = studio.open ? 'Close demo' : 'Open demo'; };
+    studio.addEventListener('toggle', () => { shortcut.setAttribute('aria-expanded', String(studio.open)); syncCta(); });
+    syncCta();
     shortcut.setAttribute('aria-expanded', String(studio.open));
     shortcut.addEventListener('click', () => {
       studio.open = true;

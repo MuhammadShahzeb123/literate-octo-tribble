@@ -227,8 +227,11 @@ summary::-webkit-details-marker { display: none; }
 
 /* ---------- Footer ---------- */
 .site-footer { padding: 40px 0; background-image: none; }
-.footer-signature { max-width: 76ch; margin-bottom: 24px; font: 400 14px/1.7 var(--font-ui); letter-spacing: 0; color: var(--ink-muted); text-wrap: pretty; }
+.footer-signature { max-width: 76ch; margin-bottom: 8px; font: 400 14px/1.7 var(--font-ui); letter-spacing: 0; color: var(--ink-muted); text-wrap: pretty; }
 .footer-signature a { font-weight: 400; color: var(--ink-dim); }
+.footer-support { max-width: 76ch; margin: 0 0 24px; font: 400 14px/1.7 var(--font-ui); color: var(--ink-muted); }
+.footer-support a { font-weight: 400; color: var(--ink-dim); }
+.footer-support a:hover { color: var(--accent-ink); }
 .footer-brand p, .footer-col a { font-size: 14px; }
 .footer-col a:hover { color: var(--ink); transform: none; }
 .footer-col a { min-height: 32px; }
@@ -242,4 +245,79 @@ html.has-overview-rail .chapter-dock[hidden] { display: none; }
   .hero-grid, .studio-body { grid-template-columns: minmax(0, 1fr); }
   .lifecycle-stage, .lifecycle-stage[data-stage="3"] { grid-template-columns: minmax(0, 1fr); }
   .vault-rail { margin-top: 0; }
+}
+
+/* ---------- Founder polish: hierarchy, accents, clickable demo ---------- */
+.hero-kicker { margin: 0; font: 500 13px/1.4 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; color: var(--accent-ink); }
+.hero-copy h1 { max-width: none; }
+.hero-note { max-width: 46ch; margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
+.hero-stats { background: color-mix(in srgb, var(--surface) 72%, transparent); }
+.hero-stat dt .icon { color: var(--accent-ink); }
+.hero-stat dd { color: var(--ink); }
+.wire { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 10%, transparent), 0 18px 40px rgba(0, 0, 0, .22); }
+.wire-lock { stroke: var(--ok); }
+.wire[data-wire-state="idle"] .wire-lock, .wire[data-wire-state="sealing"] .wire-lock { stroke: var(--accent-ink); }
+
+.studio-frame { margin-top: 8px; }
+.appearance-studio { border: 1px solid var(--accent-border); border-radius: 12px; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.appearance-studio > summary { min-height: 56px; padding: 10px 16px; }
+.appearance-studio > summary:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.appearance-studio > summary::after { display: none; }
+.studio-text { flex-direction: column; align-items: flex-start; gap: 2px; }
+.studio-text strong { font-weight: 600; color: var(--ink); }
+.studio-cta { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 8px; background: var(--accent); color: var(--accent-fg); font: 600 13px/1 var(--font-ui); }
+.appearance-studio[open] .studio-cta { background: var(--surface-2); color: var(--ink); }
+.studio-body { padding: 8px 16px 24px; }
+
+.how-status { margin: 8px 0 0; font: 500 13px/1.4 var(--font-ui); color: var(--accent-ink); }
+.how-progress { display: block; width: 100%; height: 3px; border: 0; background: var(--surface-2); appearance: none; }
+.how-progress::-webkit-progress-bar { background: var(--surface-2); }
+.how-progress::-webkit-progress-value { background: var(--accent); }
+.how-progress::-moz-progress-bar { background: var(--accent); }
+.lifecycle-track, .lifecycle-sticky { min-height: 0; position: static; }
+.lifecycle-stage { position: relative; }
+.chapter-card[data-active="true"] { background: color-mix(in srgb, var(--accent) 8%, var(--surface-2)); box-shadow: inset 3px 0 0 var(--accent); }
+.chapter-card[data-stage-card="3"][data-active="true"] { background: color-mix(in srgb, var(--burn) 8%, var(--surface-2)); box-shadow: inset 3px 0 0 var(--burn); }
+.chapter-hit .icon { color: var(--accent-ink); }
+.vault-tab[aria-pressed="true"] { color: var(--accent-ink); }
+
+.platform-hub { border-color: color-mix(in srgb, var(--accent) 22%, var(--line-strong)); background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), var(--surface)); }
+.platform-tab .icon { color: var(--ink-muted); }
+.platform-tab.is-active { background: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent-border); }
+.platform-tab.is-active .icon { color: var(--accent-ink); }
+.panel-actions .btn-secondary { background: var(--accent); color: var(--accent-fg); }
+.panel-actions .btn-secondary:hover { background: var(--accent-hover); color: var(--accent-fg); }
+.cmd-box { border: 1px solid var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+.cmd-head span { color: var(--accent-ink); }
+.update-truth-grid { gap: 16px; padding: 0; }
+.truth-card, .truth-card:hover { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.truth-card h3 .icon { color: var(--accent-ink); }
+
+.sovereign-visual { padding: 12px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); }
+.sovereign-list { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sovereign-list li { padding: 16px 18px; }
+.sovereign-list h3 .icon { color: var(--accent-ink); }
+.sovereign-cta .btn { background: var(--accent); color: var(--accent-fg); }
+.sovereign-cta .btn:hover { background: var(--accent-hover); color: var(--accent-fg); }
+
+.table-wrap.cinema-aperture { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.compare-table th, .compare-table td { padding: 14px 16px; }
+.compare-table thead th { background: var(--surface-2); }
+.compare-table tbody th .icon { color: var(--ok); }
+.compare-table td[data-label="Limit"], .compare-table td[data-label="Notes"] { color: var(--ink-dim); }
+.spec-details { margin: 20px 0 32px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.spec-details > summary { min-height: 52px; }
+.bench-card { border-color: color-mix(in srgb, var(--ok) 28%, var(--line-strong)); }
+.bench-top h3 { color: var(--ink); }
+.bench-metric dd { color: var(--ink-dim); }
+.faq-item { padding: 0 4px; }
+.faq-item[open] summary { color: var(--accent-ink); }
+
+@media (max-width: 600px) {
+  .hero-copy h1 { max-width: none; }
+  .studio-cta { min-height: 44px; }
+  .appearance-studio > summary { align-items: flex-start; }
+  .table-wrap.cinema-aperture { padding: 4px 14px; }
+  .compare-table th, .compare-table td { padding: 0; }
+  .sovereign-list li { padding: 14px 16px; }
 }

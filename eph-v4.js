@@ -330,9 +330,11 @@
 
   function buildShareLink() {
     const base = location.href.split("#")[0].split("?")[0];
-    const sig = encodeURIComponent(st.relayHttp);
+    const relay = st.relayHttp || (($("relayUrl") && $("relayUrl").value) || "");
+    const sig = encodeURIComponent(relay);
     if (st.slot && st.wrapBytes) {
-      return base + "?signal=" + sig + "#slot=" + st.slot + "." + b64u(st.wrapBytes);
+      const code = st.codeClean ? "&code=" + st.codeClean : "";
+      return base + "?signal=" + sig + "#slot=" + st.slot + "." + b64u(st.wrapBytes) + code;
     }
     return base + "?signal=" + sig + "#code=" + st.codeClean;
   }
@@ -548,6 +550,8 @@
       st.spakeRole = await window.EPH_SPAKE2P.startProver(st.codeClean, st.slot);
       wsSend({ type: "spake", step: "p1", payload: { share: st.spakeRole.shareHex } });
       setStatus("SPAKE2+ round 1 sent...", false);
+    } else if (st.role === "peer" && !st.codeClean) {
+      setStatus("Enter the 6-character room code to finish joining.", true);
     } else if (st.role === "host" && st.codeClean) {
       st.spakeRole = await window.EPH_SPAKE2P.startVerifier(st.codeClean, st.slot);
     }
@@ -676,9 +680,21 @@
     if (st.ws) { try { st.ws.close(); } catch (_) {} }
     st.relayHttp = urls.http;
     st.relayWs = urls.ws;
+    st.wsReady = false;
+    let opened = false;
+    let settled = false;
     const ws = new WebSocket(urls.ws);
     st.ws = ws;
+    const failTimer = setTimeout(() => {
+      if (opened || settled) return;
+      settled = true;
+      try { ws.close(); } catch (_) {}
+      fallbackHttpRelay("Could not reach the WebSocket relay. Trying HTTP signaling.");
+    }, 2800);
     ws.onopen = () => {
+      opened = true;
+      settled = true;
+      clearTimeout(failTimer);
       st.wsReady = true;
       wsSend({ type: "join", room: st.slot, role: st.role });
     };
@@ -688,10 +704,26 @@
     ws.onclose = () => {
       st.wsReady = false;
       updatePresenceUi();
+      if (!opened && !settled) {
+        settled = true;
+        clearTimeout(failTimer);
+        fallbackHttpRelay("Could not reach the WebSocket relay. Trying HTTP signaling.");
+      }
     };
     ws.onerror = () => {
       setStatus("Could not reach WS relay " + urls.ws, true);
     };
+  }
+
+  function fallbackHttpRelay(note) {
+    setStatus(note, false);
+    const btn = st.role === "host" ? $("relayCreate") : $("relayJoin");
+    if (!btn) return;
+    // Re-enter the original HTTP relay handlers without the v4 capture interceptor.
+    btn.removeEventListener("click", hostRoomV4, true);
+    btn.removeEventListener("click", joinRoomV4, true);
+    btn.click();
+    btn.addEventListener("click", st.role === "host" ? hostRoomV4 : joinRoomV4, true);
   }
 
   async function hostRoomV4(ev) {
@@ -702,6 +734,8 @@
       st.role = "host";
       const urls = normalizeRelayUrls($("relayUrl") ? $("relayUrl").value : "");
       if ($("relayUrl")) $("relayUrl").value = urls.http;
+      st.relayHttp = urls.http;
+      st.relayWs = urls.ws;
       const mat = await deriveRoomMat(randCode());
       st.codeClean = mat.clean;
       st.slot = mat.slot;
@@ -714,6 +748,7 @@
       const hostOut = $("relayHostOut");
       if (hostOut) hostOut.hidden = false;
       drawQrTo("relayQr", link);
+      setStatus("Connecting to the relay…", false);
       connectWs(urls);
     } catch (e) {
       setStatus(e && e.message ? e.message : "Failed to create room", true);
@@ -982,13 +1017,57 @@
       if (tab) tab.click();
       const jr = document.querySelector('[data-rrole="join"]');
       if (jr) jr.click();
+      joinRoomV4();
       history.replaceState(null, "", location.pathname + location.search);
+    } else if (hash.startsWith("#slot=")) {
+      joinFromSlotHash(hash);
+    }
+  }
+
+  async function joinFromSlotHash(hash) {
+    try {
+      const raw = String(hash || "").replace(/^#/, "");
+      const slotBody = (raw.match(/(?:^|&)slot=([^&]+)/) || [])[1] || raw.slice(5).split("&")[0];
+      const codeFromHash = normalizeCode((raw.match(/(?:^|&)code=([^&]+)/) || [])[1] || "");
+      const dot = slotBody.indexOf(".");
+      if (dot < 0) throw new Error("That invite link is damaged");
+      const slot = slotBody.slice(0, dot);
+      const wrapB64 = slotBody.slice(dot + 1);
+      if (!/^[0-9a-f]{64}$/.test(slot) || !wrapB64) throw new Error("That invite link is damaged");
+      const wrapBytes = ub64u(wrapB64);
+      if (wrapBytes.length !== 32) throw new Error("That invite link is damaged");
+      st.nuked = false; st.locked = false; st.spakeConfirmed = false;
+      st.offerSent = false; st.answerSent = false;
+      st.role = "peer";
+      st.slot = slot;
+      st.wrapBytes = wrapBytes;
+      st.codeClean = codeFromHash;
+      if (codeFromHash && $("relayRoomIn")) $("relayRoomIn").value = fmtCode(codeFromHash);
+      const urls = normalizeRelayUrls($("relayUrl") ? $("relayUrl").value : "");
+      if ($("relayUrl")) $("relayUrl").value = urls.http;
+      const tab = document.querySelector('.mode-tab[data-mode="relay"]');
+      if (tab) tab.click();
+      const jr = document.querySelector('[data-rrole="join"]');
+      if (jr) jr.click();
+      if (!st.codeClean) {
+        setStatus("Invite opened. Enter the 6-character room code to finish joining.", true);
+        return;
+      }
+      setStatus("Joining from the invite link…", false);
+      connectWs(urls);
+      history.replaceState(null, "", location.pathname + location.search);
+    } catch (e) {
+      setStatus(e && e.message ? e.message : "Could not open that invite link", true);
     }
   }
 
   async function bootV4() {
     if (window.EPH_WASM) await window.EPH_WASM.init("./wasm/eph_frame.wasm");
     updateWasmBadge();
+    const relayInput = $("relayUrl");
+    if (relayInput && !relayInput.value && /^https?:$/.test(location.protocol)) {
+      relayInput.value = location.origin;
+    }
     wireV4Ui();
     window.EPH_V4 = { state: st, hostRoomV4, joinRoomV4, triggerNuke, triggerLock, sendFileChunks, buildShareLink };
   }
