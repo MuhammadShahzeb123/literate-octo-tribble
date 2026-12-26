@@ -1198,14 +1198,6 @@ html[data-site-theme="light"] .sim-frame {
 }
 
 /* ---------- Scroll-Scrubbed Cryptographic Shutter Bridges ---------- */
-.px-scroll-bridge {
-  display: block;
-  width: 100%;
-  height: 132px;
-  pointer-events: none;
-  user-select: none;
-}
-
 /* ---------- Sections ---------- */
 .section {
   padding: 84px 0;
@@ -1524,27 +1516,6 @@ html[data-site-theme="light"] .sim-frame {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: var(--rb-r-xl);
-}
-
-/* Keep this query identical to pinQuery in app.js. */
-@media (min-width: 961px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
-  .lifecycle-track {
-    min-height: 270vh;
-  }
-
-  .lifecycle-sticky {
-    position: sticky;
-    top: calc(var(--bar) + 18px);
-  }
-
-  .chapter-card[data-active="false"] {
-    opacity: 0.78;
-  }
-
-  .chapter-card[data-active="false"]:hover,
-  .chapter-card[data-active="false"]:focus-within {
-    opacity: 1;
-  }
 }
 
 /* Short laptops: tighten the stage so it clears the floating dock. */
@@ -2563,90 +2534,7 @@ html[data-site-theme="light"] .sim-frame {
   }
 }
 
-@keyframes railGrow {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes apertureOpen {
-  0% {
-    clip-path: inset(8% 3.5% round 28px);
-    opacity: 0.25;
-    transform: perspective(1200px) rotateX(5.5deg) translateY(34px) scale(0.965);
-  }
-  100% {
-    clip-path: inset(0% 0% round 24px);
-    opacity: 1;
-    transform: perspective(1200px) rotateX(0deg) translateY(0) scale(1);
-  }
-}
-
 /* Widens the finished clip past the frame so shadows and focus rings are never cut off. */
-@keyframes apertureRelease {
-  from {
-    clip-path: inset(0px round 24px);
-  }
-  to {
-    clip-path: inset(-96px round 24px);
-  }
-}
-
-@keyframes headTurn {
-  from {
-    opacity: 0.15;
-    transform: perspective(900px) rotateX(12deg) translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(900px) rotateX(0deg) translateY(0);
-  }
-}
-
-/* ---------- Native Scroll-Driven Choreography ---------- */
-@supports (animation-timeline: view()) {
-  .topbar::after {
-    animation: railGrow linear both;
-    animation-timeline: scroll(root);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .cinema-aperture {
-      transform-origin: 50% 0%;
-      animation: apertureOpen linear both, apertureRelease linear forwards;
-      animation-timeline: view(), view();
-      animation-range: entry 0% entry 70%, entry 70% entry 90%;
-    }
-
-    .section-head {
-      transform-origin: 0% 100%;
-      animation: headTurn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-/* Older engines: app.js keeps data-reveal on these nodes and toggles is-revealed. */
-@supports not (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html.has-reveal .cinema-aperture[data-reveal] {
-      clip-path: inset(8% 3.5% round 28px);
-      transition:
-        clip-path 820ms var(--ease),
-        opacity 560ms var(--ease),
-        translate 620ms var(--ease);
-    }
-
-    html.has-reveal .cinema-aperture[data-reveal].is-revealed {
-      clip-path: inset(-96px round 24px);
-    }
-  }
-}
-
 /* ---------- Tactile Luminance Stepping ---------- */
 .platform-tab:hover,
 .theater-tab:hover,
@@ -2848,28 +2736,6 @@ html[data-site-theme="light"] .sim-frame {
 
 /* Smooth scroll-reveal entrance animations (CSP-safe class toggles, never stuck hidden) */
 @media (prefers-reduced-motion: no-preference) {
-  html.has-reveal [data-reveal] {
-    opacity: 0;
-    translate: 0 22px;
-    transition: opacity 560ms var(--ease), translate 620ms var(--ease);
-  }
-
-  html.has-reveal [data-reveal][data-reveal-delay="1"] {
-    transition-delay: 70ms;
-  }
-
-  html.has-reveal [data-reveal][data-reveal-delay="2"] {
-    transition-delay: 140ms;
-  }
-
-  html.has-reveal [data-reveal][data-reveal-delay="3"] {
-    transition-delay: 210ms;
-  }
-
-  html.has-reveal [data-reveal].is-revealed {
-    opacity: 1;
-    translate: 0 0;
-  }
 }
 
 /* ---------- Wide Desktop (27-inch / >= 1680px) ---------- */
@@ -3009,10 +2875,6 @@ html[data-site-theme="light"] .sim-frame {
     padding: 28px 0;
   }
 
-  .px-scroll-bridge {
-    height: 88px;
-  }
-
   .hero-grid,
   .update-truth-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -3139,8 +3001,4 @@ html[data-site-theme="light"] .sim-frame {
     transition-duration: 0.01ms !important;
   }
 
-  html.has-reveal [data-reveal] {
-    opacity: 1 !important;
-    translate: none !important;
-  }
 }
