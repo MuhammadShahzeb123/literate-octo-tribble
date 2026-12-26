@@ -13,7 +13,8 @@ Invite someone to an encrypted room in your browser. No account to create and no
 1. **Open a room**. Your browser creates fresh keys for this room. You don’t need a phone number or account.
 2. **Invite the other person**. Send the invite to the other person. If you use the relay to connect, it keeps the encrypted invite information for up to two minutes.
 3. **Compare your safety codes**. Compare all 60 digits over a phone call or another channel you already trust. If any differ, stop and start a new room.
-4. **End the room**. Choose Burn Room to end the session. Ephemeral does not save a chat history. Screenshots or copies made by either person remain.
+4. **Talk**. Your browser encrypts each message before it leaves your device, and the other person’s browser decrypts it.
+5. **End the room**. Choose Burn Room to end the session. Ephemeral does not save a chat history. Screenshots or copies made by either person remain.
 
 ## Appearance
 
