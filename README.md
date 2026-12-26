@@ -23,11 +23,18 @@ Open **http://127.0.0.1:8080/**. Click **Open a room** to run the actual browser
 - `client-mobile.css` now skins the whole chat client. `app.html` is unchanged and still matches its pinned hash.
 - `fonts/inter.woff2` is the Latin variable font (weights 100 to 900, OFL licence alongside). Icons in `index.html` and `client-mobile.css` are from Lucide (ISC licence).
 
+## The "How it works" scene
+
+- `how.js` is the player (clock, steps, X-ray, MITM, sound). It loads `chamber.js` and `vendor/three.min.js` (three.js 0.188.0, MIT, about 160 KB gzipped) only when the section is near the viewport.
+- `chamber.js` draws every frame from the clock alone, so any moment can be seeked. On localhost, `__chamber.seek(39.5)` in the console jumps to a frame and `__chamber.seek(29, true)` does the same with the interceptor on.
+- What it shows follows `app.html`: X25519 keys, counter nonces, a 60-digit code, messages locked until both people confirm, chain keys filled with zeros on burn. The two message frames are sealed with real AES-256-GCM in the tab, so the byte count and hex are real. The safety codes and memory rows are samples.
+- It pauses off screen, lowers resolution if frames run slow, shows still frames under reduced motion, and falls back to the written steps without WebGL.
+
 ## Review and prepare static assets
 
 ```sh
 python3 tools/check_release.py
-node --check app.js && node --check wire.js && node --check polish.js   # optional syntax checks
+node --check app.js && node --check wire.js && node --check polish.js && node --check how.js && node --input-type=module --check < chamber.js   # optional syntax checks
 python3 tools/package_client.py                 # rebuild bundled client if needed
 python3 tools/build_site.py ../ephemeral-static # new/empty directory; no deployment
 ```
