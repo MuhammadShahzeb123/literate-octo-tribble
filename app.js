@@ -59,15 +59,7 @@
     burn: "196, 38, 54",
     amber: "154, 88, 8",
     ink: "18, 22, 28",
-    dim: "70, 80, 94",
-    vaultBg: "#ffffff",
-    vaultCard: "rgba(255, 255, 255, 0.96)",
-    vaultPrism: "#ffffff",
-    vaultRelay: "rgba(255, 255, 255, 0.96)",
-    vaultPlainBg: "18, 22, 28",
-    vaultPlainInk: "#ffffff",
-    vaultLaserCore: "rgba(255, 245, 238, 0.95)",
-    dotGrid: "rgba(18, 22, 28, 0.08)"
+    dim: "70, 80, 94"
   };
 
   const PALETTE_SLATE = {
@@ -77,15 +69,7 @@
     burn: "229, 99, 107",
     amber: "240, 161, 58",
     ink: "241, 243, 246",
-    dim: "188, 195, 205",
-    vaultBg: "#121316",
-    vaultCard: "rgba(26, 27, 31, 0.96)",
-    vaultPrism: "#1a1b1f",
-    vaultRelay: "rgba(26, 27, 31, 0.96)",
-    vaultPlainBg: "228, 232, 238",
-    vaultPlainInk: "#0b0c0e",
-    vaultLaserCore: "rgba(255, 226, 214, 0.95)",
-    dotGrid: "rgba(222, 229, 239, 0.07)"
+    dim: "188, 195, 205"
   };
 
   function sitePalette() {
@@ -1095,631 +1079,100 @@
     runBenchBtn.addEventListener("click", runLiveWebCryptoBench);
   }
 
-  /* ---------- How it works: clock-driven walkthrough ---------- */
-  const lcTrack = document.getElementById("lifecycleTrack");
-  const lcSticky = document.getElementById("lifecycleSticky");
-  const lcStage = document.getElementById("lifecycleStage");
-  const lcCanvas = document.getElementById("lifecycleCanvas");
+  /* ---------- How it works: two phones act out one room ---------- */
+  const walk = document.getElementById("walk");
+  if (walk) {
+    // Length of each beat in ms. The markup says which beats an element is shown (data-on) or lit (data-hot).
+    const BEATS = [1300, 500, 2300, 1400, 1100, 1500, 500, 1700, 900, 2700, 1700, 1700, 1300, 1700, 1300, 2000, 900, 900, 3000];
+    const STEP_START = [0, 3, 8, 11, 16];
+    const at = [0];
+    BEATS.forEach(function (ms, i) { at.push(at[i] + ms); });
+    const total = at[BEATS.length];
 
-  if (lcTrack && lcSticky && lcStage && lcCanvas && lcCanvas.getContext) {
-    const ctx = lcCanvas.getContext("2d");
-    const vaultTitle = document.getElementById("vaultTitle");
-    const vaultMem = document.getElementById("vaultMem");
-    const vaultRingArc = document.getElementById("vaultRingArc");
-    const picks = Array.from(document.querySelectorAll("[data-stage-pick]"));
-    const cards = Array.from(document.querySelectorAll("[data-stage-card]"));
-    const playBtn = document.getElementById("howPlay");
-    const bars = cards.map(function (card) {
-      const bar = document.createElement("span");
-      bar.className = "chapter-bar";
-      bar.setAttribute("aria-hidden", "true");
-      card.appendChild(bar);
-      return bar;
-    });
+    function parts(attr, cls) {
+      return Array.from(walk.querySelectorAll("[" + attr + "]")).map(function (el) {
+        const r = el.getAttribute(attr).split("-").map(Number);
+        return { el: el, cls: cls, from: r[0], to: r.length > 1 ? r[1] : r[0] };
+      });
+    }
+    const actors = parts("data-on", "is-on").concat(parts("data-hot", "is-hot"));
+    const picks = Array.from(walk.querySelectorAll("[data-pick]"));
+    const steps = Array.from(walk.querySelectorAll(".walk-step"));
+    const bars = steps.map(function (s) { return s.querySelector(".walk-bar"); });
+    const playBtn = document.getElementById("walkPlay");
+    const playText = playBtn.querySelector(".walk-play-text");
 
-    const STAGES = [
-      { title: "Session keys", mem: "SESSION ONLY" },
-      { title: "Exchange invites", mem: "SESSION ONLY" },
-      { title: "Compare codes", mem: "SESSION ONLY" },
-      { title: "End the room", mem: "CHAT CLOSED" }
-    ];
-    // Progress each stage tab lands on: the most legible frame of that stage.
-    const HOLD = [0.2, 0.465, 0.7, 0.985];
-    const SAS = "48291 07364 91528 60417 32895 14062 77319 85240 61903 24581 93047 56128".split(" ");
-    const HEX = "0123456789ABCDEF";
-    const TAU = Math.PI * 2;
-    const MONO = "\"IBM Plex Mono\", monospace";
-    const DISPLAY = "Inter, sans-serif";
-    const ASH_KEYS = ["burn", "amber", "burn", "mint", "sand"];
-
-    const particles = Array.from({ length: 156 }, function (_, i) {
-      return {
-        zone: i % 3,
-        a: Math.random(),
-        b: Math.random(),
-        c: Math.random(),
-        d: Math.random(),
-        e: Math.random(),
-        colorKey: ASH_KEYS[i % ASH_KEYS.length],
-        glyph: i % 5 < 2 ? HEX[i % 16] : ""
-      };
-    });
-
-    let P = sitePalette();
-
-    let W = 1;
-    let H = 1;
-    let g = null;
-    let shown = 0;
-    let stageNow = 0;
-    // The scene plays on a clock. Scroll position never moves it.
-    const STEP_MS = 5000;
-    const END_MS = STEP_MS * 4;
     let clock = 0;
-    let playing = !reducedMotion;
-    let lastTick = 0;
-    let visible = !("IntersectionObserver" in window);
+    let last = 0;
+    let beat = -1;
+    let step = -1;
     let raf = 0;
+    let playing = false;
+    let visible = !("IntersectionObserver" in window);
 
-    function measure() {
-      const box = fitCanvas(lcCanvas, ctx);
-      W = box.w;
-      H = box.h;
-      const small = W < 480;
-      const pad = small ? 14 : Math.min(34, Math.round(W * 0.036));
-      const vw = Math.min(220, W * 0.27);
-      const vy = H * 0.21;
-      const vh = H * 0.54;
-      g = {
-        small: small,
-        pad: pad,
-        vw: vw,
-        vy: vy,
-        vh: vh,
-        ax: pad,
-        bx: W - pad - vw,
-        cx: W / 2,
-        cy: vy + vh / 2,
-        dial: Math.min(W * 0.36, H * 0.37),
-        dialSmall: Math.min(H * 0.37, W / 2 - pad - vw)
-      };
-    }
+    function stepStart(i) { return at[STEP_START[i]]; }
+    function stepEnd(i) { return i < 4 ? at[STEP_START[i + 1]] : total; }
 
-    /* Drawing primitives */
-    function label(str, x, y, size, color, align, font) {
-      ctx.font = (font || "500 " + size + "px " + MONO);
-      ctx.textAlign = align || "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = color;
-      ctx.fillText(str, x, y);
-    }
-
-    function line(x0, y0, x1, y1, color, width) {
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-
-    function box(x, y, w, h, r, fill, stroke) {
-      ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
-      else ctx.rect(x, y, w, h);
-      if (fill) {
-        ctx.fillStyle = fill;
-        ctx.fill();
+    function render() {
+      let b = BEATS.length - 1;
+      while (clock < at[b]) b -= 1;
+      if (b !== beat) {
+        beat = b;
+        actors.forEach(function (a) { a.el.classList.toggle(a.cls, b >= a.from && b <= a.to); });
       }
-      if (stroke) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
+      let s = 4;
+      while (b < STEP_START[s]) s -= 1;
+      if (s !== step) {
+        step = s;
+        steps.forEach(function (el, i) { el.setAttribute("data-active", String(i === s)); });
+        picks.forEach(function (el) { el.setAttribute("aria-pressed", String(Number(el.getAttribute("data-pick")) === s)); });
       }
-    }
-
-    function dot(x, y, r, rgb, a) {
-      ctx.fillStyle = rgba(rgb, a);
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, TAU);
-      ctx.fill();
-    }
-
-    function glowStroke(rgb, a, width) {
-      ctx.strokeStyle = rgba(rgb, a);
-      ctx.lineWidth = width;
-      ctx.stroke();
-    }
-
-    function layer(alpha, draw) {
-      if (alpha <= 0.01) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      draw();
-      ctx.restore();
-    }
-
-    // Stage visibility with a short crossfade at each inner boundary.
-    function band(p, a, b) {
-      const f = 0.02;
-      const enter = a <= 0 ? 1 : smooth((p - a + f) / (2 * f));
-      const leave = b >= 1 ? 1 : 1 - smooth((p - b + f) / (2 * f));
-      return enter * leave;
-    }
-
-    function noise(t, i) {
-      return Math.floor(Math.abs(Math.sin(Math.floor(t / 70) * 12.9898 + i * 78.233)) * 9973);
-    }
-
-    function drawBackdrop() {
-      ctx.fillStyle = P.vaultBg;
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = P.dotGrid;
-      for (let y = 12; y < H; y += 22) {
-        for (let x = 12; x < W; x += 22) ctx.fillRect(x, y, 1.2, 1.2);
-      }
-    }
-
-    function drawPeer(x, name, key, fill, t, dir) {
-      const cx = x + g.vw / 2;
-      const cy = g.vy + g.vh * 0.5;
-      const R = Math.min(g.vw * 0.32, g.vh * 0.27);
-      const inset = g.small ? 8 : 14;
-      box(x, g.vy, g.vw, g.vh, g.small ? 10 : 14, P.vaultCard, rgba(P.sand, 0.2));
-      label(name, x + inset, g.vy + (g.small ? 14 : 20), 12, rgba(P.ink, 0.94), "left", "500 12px " + DISPLAY);
-
-      const spin = t * 0.00022 * dir;
-      for (let i = 0; i < 32; i++) {
-        const on = i / 32 < fill;
-        const a = (i / 32) * TAU + spin;
-        const len = i % 4 === 0 ? R * 0.26 : R * 0.15;
-        line(
-          cx + Math.cos(a) * R, cy + Math.sin(a) * R,
-          cx + Math.cos(a) * (R + len), cy + Math.sin(a) * (R + len),
-          on ? rgba(P.ink, 0.85) : rgba(P.sand, isSlateMode() ? 0.28 : 0.42), g.small ? 1.4 : 2
-        );
-      }
-      for (let k = 0; k < 3; k++) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.68, -spin * 2.4 + k * TAU / 3, -spin * 2.4 + k * TAU / 3 + 1.25 * Math.max(0.1, fill));
-        glowStroke(P.sand, 0.78, 1.4);
-      }
-      dot(cx, cy, 2 + fill * (g.small ? 2 : 3.4), P.mint, 0.4 + fill * 0.6);
-
-      let hex = "0x";
-      for (let i = 0; i < 6; i++) {
-        hex += (i + 0.5) / 6 < fill ? key[i] : HEX[noise(t, i + (dir > 0 ? 0 : 9)) % 16];
-      }
-      label(hex, cx, g.vy + g.vh - (g.small ? 13 : 18), g.small ? 11 : 13, rgba(P.dim, 0.9));
-    }
-
-    function drawPeers(fill, t) {
-      drawPeer(g.ax, "You", "9F3C7A", fill, t, 1);
-      drawPeer(g.bx, "Them", "4B81E2", fill, t, -1);
-    }
-
-    /* Stage 0: scalars forge while a y2 = x3 - 2x + 2 curve traces between both vaults */
-    function drawKeygen(q, t) {
-      const fill = smooth(q / 0.72);
-      drawPeers(fill, t);
-
-      const gap = g.small ? 8 : 22;
-      const x0 = g.ax + g.vw + gap;
-      const x1 = g.bx - gap;
-      const root = -1.7693;
-      const far = 2.1;
-
-      function curvePoint(s) {
-        const x = root + (far - root) * s * s;
-        const y = (s < 0 ? -1 : 1) * Math.sqrt(Math.max(0, x * x * x - 2 * x + 2));
-        return [x0 + (x - root) / (far - root) * (x1 - x0), g.cy - y / 2.7 * g.vh * 0.42];
-      }
-
-      line(x0, g.cy, x1, g.cy, rgba(P.sand, isSlateMode() ? 0.26 : 0.38), 1);
-      line(g.cx, g.vy + 6, g.cx, g.vy + g.vh - 6, rgba(P.sand, isSlateMode() ? 0.26 : 0.38), 1);
-
-      const steps = Math.max(2, Math.round(64 * smooth(q / 0.6)));
-      ctx.beginPath();
-      for (let k = 0; k <= steps; k++) {
-        const pt = curvePoint(-1 + k / 32);
-        if (k === 0) ctx.moveTo(pt[0], pt[1]);
-        else ctx.lineTo(pt[0], pt[1]);
-      }
-      glowStroke(P.mint, 0.94, g.small ? 1.6 : 2.2);
-
-      const s = Math.min(-1 + steps / 32, -1 + ((t * 0.00018) % 1) * 2);
-      const head = curvePoint(s);
-      const mirror = curvePoint(-s);
-      line(head[0], head[1], mirror[0], mirror[1], rgba(P.sand, 0.48), 1);
-      dot(head[0], head[1], g.small ? 2.4 : 3.6, P.sand, 0.95);
-
-      const ax = g.ax + g.vw * 0.5;
-      const bx = g.bx + g.vw * 0.5;
-      ctx.save();
-      ctx.setLineDash([4, 7]);
-      for (let i = 0; i < 3; i++) {
-        const lift = H * (0.1 + i * 0.045) * smooth((q - i * 0.08) / 0.5);
-        ctx.lineDashOffset = -t * 0.018 * (i % 2 ? -1 : 1);
-        ctx.beginPath();
-        ctx.moveTo(ax, g.vy);
-        ctx.quadraticCurveTo(g.cx, g.vy - lift * 2, bx, g.vy);
-        glowStroke(i === 1 ? P.sand : P.mint, 0.68 - i * 0.14, 1.2);
-      }
-      ctx.restore();
-
-      label("New keys", g.cx, g.vy + g.vh + 20, 13, rgba(P.dim, 1), "center", "500 13px " + DISPLAY);
-    }
-
-    /* Stage 1: plaintext enters the prism, sealed frames leave it, the relay only holds an opaque blob */
-    function drawPacket(x, y, w, h, a) {
-      const iv = w * 0.22;
-      ctx.fillStyle = rgba(P.mint, a * 0.18);
-      ctx.fillRect(x - w / 2 - 4, y - h / 2 - 4, w + 8, h + 8);
-      ctx.fillStyle = rgba(P.sand, a);
-      ctx.fillRect(x - w / 2, y - h / 2, iv - 1, h);
-      ctx.fillStyle = rgba(P.amber, a);
-      ctx.fillRect(x - w / 2 + iv, y - h / 2, iv - 1, h);
-      ctx.fillStyle = rgba(P.mint, a);
-      ctx.fillRect(x - w / 2 + iv * 2, y - h / 2, w - iv * 2, h);
-    }
-
-    function drawSeal(q, t) {
-      drawPeers(1, t);
-      const xa = g.ax + g.vw;
-      const xb = g.bx;
-      const y = g.cy;
-      const lane = g.small ? 11 : 17;
-      const r = g.small ? 15 : 27;
-
-      ctx.fillStyle = rgba(P.mint, 0.08);
-      ctx.fillRect(xa, y - lane, xb - xa, lane * 2);
-      line(xa, y - lane, xb, y - lane, rgba(P.mint, 0.58), 1.2);
-      line(xa, y + lane, xb, y + lane, rgba(P.mint, 0.58), 1.2);
-      ctx.save();
-      ctx.setLineDash([3, 9]);
-      ctx.lineDashOffset = -t * 0.04;
-      line(xa, y, xb, y, rgba(P.sand, 0.5), 1.2);
-      ctx.restore();
-
-      const gate = smooth((q - 0.2) / 0.14);
-      const from = g.cx + r;
-      const to = g.bx - (g.small ? 10 : 21);
-      const pw = g.small ? 14 : 24;
-      const count = to - from < 90 ? 1 : 2;
-      for (let i = 0; i < count; i++) {
-        const f = (t * 0.00036 + i / count) % 1;
-        const a = gate * Math.min(1, f * 6, (1 - f) * 6);
-        const x = from + (to - from) * f;
-        for (let s = 1; s <= 3; s++) {
-          ctx.fillStyle = rgba(P.mint, a * (0.5 - s * 0.13));
-          ctx.fillRect(x - pw / 2 - s * 6, y - 1 + Math.sin(t * 0.01 + s + i) * 4, 3, 2);
-        }
-        drawPacket(x, y, pw, g.small ? 9 : 14, a);
-      }
-
-      // Encryption prism
-      const heat = smooth(q / 0.25);
-      ctx.beginPath();
-      for (let k = 0; k < 6; k++) {
-        const a = k * TAU / 6 + t * 0.0003;
-        const px = g.cx + Math.cos(a) * r;
-        const py = y + Math.sin(a) * r;
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = P.vaultPrism;
-      ctx.fill();
-      glowStroke(P.sand, 0.55 + heat * 0.45, 1.6);
-      dot(g.cx, y, g.small ? 3 : 5, P.mint, 0.45 + heat * 0.55);
-
-      // Plaintext frame slides in and is consumed
-      const slide = smooth(q / 0.26);
-      const fw = g.small ? 38 : 66;
-      const fh = g.small ? 16 : 24;
-      layer(1 - smooth((q - 0.2) / 0.08), function () {
-        const x = g.ax + g.vw * 0.5 + (g.cx - g.ax - g.vw * 0.5) * slide;
-        box(x - fw / 2, y - fh / 2, fw, fh, 4, rgba(P.vaultPlainBg, 0.95), null);
-        label("Hello", x, y + 0.5, 12, P.vaultPlainInk, "center", "500 12px " + DISPLAY);
-      });
-
-      const small = g.small ? 11 : 12;
-      label("Direct connection", g.cx, g.vy + g.vh + 20, 13, rgba(P.dim, 1), "center", "500 13px " + DISPLAY);
-      layer(gate, function () {
-        label("Encrypted", g.cx, y + r + (g.small ? 13 : 18), small, rgba(P.ink, 0.92), "center", "500 " + small + "px " + DISPLAY);
-      });
-
-      // Ghosted blind relay with a real countdown to purge
-      const drain = smooth(q / 0.84);
-      const ttl = Math.round(120 * (1 - drain));
-      const purged = ttl === 0;
-      const bw = Math.min(248, W * 0.54);
-      const bh = g.small ? 36 : 48;
-      const bx = g.cx - bw / 2;
-      const by = g.small ? 8 : 14;
-      ctx.save();
-      ctx.setLineDash([4, 6]);
-      ctx.lineDashOffset = -t * 0.02;
-      const link = rgba(P.sand, 0.6 * (1 - drain));
-      line(g.ax + g.vw * 0.5, g.vy, bx, by + bh / 2, link, 1.2);
-      line(bx + bw, by + bh / 2, g.bx + g.vw * 0.5, g.vy, link, 1.2);
-      ctx.restore();
-      layer(purged ? 0.68 : 0.94, function () {
-        box(bx, by, bw, bh, 9, P.vaultRelay, rgba(P.sand, 0.45));
-        label("Relay", bx + 10, by + bh * 0.32, small, rgba(P.sand, 0.96), "left");
-        label(purged ? "Deleted" : ttl + "s left", bx + bw - 10, by + bh * 0.32, small, rgba(purged ? P.burn : P.amber, 1), "right");
-        const blobs = Math.floor((bw - 20) / (small * 1.9));
-        for (let i = 0; i < blobs; i++) {
-          const byteText = HEX[(i * 7 + 3) % 16] + HEX[(i * 11 + 5) % 16];
-          label(byteText, bx + 10 + i * small * 1.9, by + bh * 0.72, small, rgba(P.dim, 0.82 * (1 - smooth(drain * 1.6 - i / blobs * 0.6))), "left");
-        }
-      });
-    }
-
-    /* Stage 2: two 60-tick dials counter-rotate into phase lock */
-    function drawDial(cx, cy, R, rot, rgb, lit) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, TAU);
-      ctx.strokeStyle = rgba(rgb, 0.42);
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      for (let i = 0; i < 60; i++) {
-        const a = rot - Math.PI / 2 + i * TAU / 60;
-        const len = i % 5 === 0 ? R * 0.1 : R * 0.055;
-        const on = i / 60 < lit;
-        line(
-          cx + Math.cos(a) * (R - 3), cy + Math.sin(a) * (R - 3),
-          cx + Math.cos(a) * (R - 3 - len), cy + Math.sin(a) * (R - 3 - len),
-          rgba(on ? rgb : P.sand, on ? 0.95 : 0.32), i % 5 === 0 ? 2 : 1
-        );
-      }
-      const top = rot - Math.PI / 2;
-      dot(cx + Math.cos(top) * R, cy + Math.sin(top) * R, 3, rgb, 1);
-    }
-
-    function drawSas(cx, cy, R, q, t) {
-      if (R < 80) {
-        label("60 / 60", cx, cy, 12, rgba(P.ok, 1));
-        return;
-      }
-      const size = R * 0.094;
-      const lh = size * 1.42;
-      for (let i = 0; i < SAS.length; i++) {
-        const done = (i + 0.5) / SAS.length < q;
-        let group = SAS[i];
-        if (!done) {
-          group = "";
-          for (let k = 0; k < 5; k++) group += String(noise(t, i * 5 + k) % 10);
-        }
-        const x = cx + (i % 2 ? 1 : -1) * size * 1.8;
-        const y = cy - size * 0.7 + (Math.floor(i / 2) - 2.5) * lh;
-        label(group, x, y, size, done ? rgba(P.ink, 0.98) : rgba(P.sand, 0.62));
-      }
-      label(q >= 1 ? "Match" : "Comparing", cx, cy + lh * 3.3, size, rgba(q >= 1 ? P.ok : P.dim, 1), "center", "500 " + size + "px " + MONO);
-    }
-
-    function drawVerify(q, t) {
-      const lock = smooth(q / 0.55);
-      const free = 1 - lock;
-      const cy = H * 0.45;
-      const R = g.dial;
-      const off = free * W * 0.17;
-
-      const halo = ctx.createRadialGradient(g.cx, cy, R * 0.2, g.cx, cy, R * 1.45);
-      halo.addColorStop(0, rgba(P.ok, lock * 0.03));
-      halo.addColorStop(0.62, rgba(P.ok, lock * 0.07));
-      halo.addColorStop(1, rgba(P.ok, 0));
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, W, H);
-
-      drawDial(g.cx - off, cy, R, free * (3.2 + t * 0.0002), lock >= 1 ? P.ok : P.ink, 0.25 + lock * 0.75);
-      drawDial(g.cx + off, cy, R * 0.84, -free * (3.2 + t * 0.0002), P.sand, 0.25 + lock * 0.75);
-
-      layer(free, function () {
-        const size = g.small ? 10 : 12;
-        label("You", g.cx - off - R * 0.5, cy + R + 10, size, rgba(P.mint, 1));
-        label("Them", g.cx + off + R * 0.5, cy + R + 10, size, rgba(P.sand, 1));
-      });
-
-      layer(smooth((q - 0.5) / 0.1), function () {
-        const pulse = (t * 0.00045) % 1;
-        ctx.beginPath();
-        ctx.arc(g.cx, cy, R * (1 + pulse * 0.2), 0, TAU);
-        glowStroke(P.ok, (1 - pulse) * 0.5, 1.2);
-        for (let k = 0; k < 2; k++) {
-          const a = t * 0.0009 + k * Math.PI;
-          dot(g.cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, 2.6, P.ink, 0.95);
-        }
-      });
-
-      drawSas(g.cx, cy, R, clamp01(q / 0.56), t);
-    }
-
-    /* Stage 3: everything below the laser still exists, everything above it is ash, then nothing */
-    function drawShred(q, t) {
-      const start = 0.04;
-      const span = 0.54;
-      const sweep = clamp01((q - start) / span);
-      const ly = sweep * H;
-
-      if (sweep < 1) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, ly, W, H - ly);
-        ctx.clip();
-        drawPeers(1, t);
-        drawDial(g.cx, g.cy, g.dialSmall, 0, P.ok, 1);
-        drawSas(g.cx, g.cy, g.dialSmall, 1, t);
-        ctx.restore();
-      }
-
-      // Pure function of the scene clock.
-      particles.forEach(function (pt, i) {
-        const ox = pt.zone === 0 ? g.ax + pt.a * g.vw
-          : pt.zone === 1 ? g.bx + pt.a * g.vw
-          : g.cx + (pt.a - 0.5) * g.dialSmall * 2;
-        const oy = g.vy + pt.b * g.vh;
-        const age = (q - start - span * oy / H) / (0.3 + pt.c * 0.16);
-        if (age <= 0 || age >= 1) return;
-        const x = ox + (pt.e - 0.5) * 110 * age + Math.sin(t * 0.003 + i) * 5 * age;
-        const y = oy - age * (50 + pt.d * H * 0.6);
-        const a = (1 - age) * (0.78 + Math.sin(t * 0.02 + i * 1.7) * 0.22);
-        const size = (g.small ? 2 : 2.6) + pt.c * 3.4;
-        const rgb = P[pt.colorKey];
-        if (pt.glyph) {
-          label(pt.glyph, x, y, 9 + Math.round(pt.c * 7), rgba(rgb, a));
-        } else {
-          ctx.fillStyle = rgba(rgb, a * 0.24);
-          ctx.fillRect(x - size * 1.5, y - size * 1.5, size * 3, size * 3);
-          ctx.fillStyle = rgba(rgb, a);
-          ctx.fillRect(x - size / 2, y - size / 2, size, size);
-        }
-      });
-
-      if (sweep > 0 && sweep < 1) {
-        const heat = ctx.createLinearGradient(0, ly - 64, 0, ly + 10);
-        heat.addColorStop(0, rgba(P.burn, 0));
-        heat.addColorStop(0.86, rgba(P.burn, 0.46));
-        heat.addColorStop(1, rgba(P.burn, 0));
-        ctx.fillStyle = heat;
-        ctx.fillRect(0, ly - 64, W, 74);
-        ctx.fillStyle = rgba(P.burn, 1);
-        ctx.fillRect(0, ly - 1.5, W, 3);
-        ctx.fillStyle = P.vaultLaserCore;
-        ctx.fillRect(0, ly - 0.5, W, 1);
-      }
-
-      const stamp = smooth((q - 0.62) / 0.22);
-      layer(stamp, function () {
-        const size = g.small ? 24 : 34;
-        const bw = size * 7.4;
-        const bh = size * 2.7;
-        const scale = 1.16 - stamp * 0.16;
-        ctx.translate(g.cx, H * 0.44);
-        ctx.scale(scale, scale);
-        const c = size * 0.42;
-        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (corner) {
-          const x = corner[0] * bw / 2;
-          const y = corner[1] * bh / 2;
-          ctx.beginPath();
-          ctx.moveTo(x - corner[0] * c, y);
-          ctx.lineTo(x, y);
-          ctx.lineTo(x, y - corner[1] * c);
-          glowStroke(P.burn, 0.95, 2);
-        });
-        label("Room ended", 0, -size * 0.32, size, rgba(P.ink, 1), "center", "600 " + size + "px " + DISPLAY);
-        label("Chat closed", 0, size * 0.62, 14, rgba(P.dim, 1), "center", "400 14px " + DISPLAY);
-      });
-    }
-
-    function drawScene(p, t) {
-      P = sitePalette();
-      drawBackdrop();
-      layer(band(p, 0, 0.25), function () { drawKeygen(p * 4, t); });
-      layer(band(p, 0.25, 0.5), function () { drawSeal(clamp01(p * 4 - 1), t); });
-      layer(band(p, 0.5, 0.75), function () { drawVerify(clamp01(p * 4 - 2), t); });
-      layer(band(p, 0.75, 1), function () { drawShred(clamp01(p * 4 - 3), t); });
-    }
-
-    /* State */
-    function setStage(idx) {
-      if (idx === stageNow) return;
-      stageNow = idx;
-      lcStage.setAttribute("data-stage", String(idx));
-      if (vaultTitle) vaultTitle.textContent = STAGES[idx].title;
-      if (vaultMem) vaultMem.textContent = STAGES[idx].mem;
-      picks.forEach(function (btn) {
-        btn.setAttribute("aria-pressed", btn.getAttribute("data-stage-pick") === String(idx) ? "true" : "false");
-      });
-      cards.forEach(function (card) {
-        card.setAttribute("data-active", card.getAttribute("data-stage-card") === String(idx) ? "true" : "false");
-      });
-    }
-
-    // Each step: 60% of its time to reach the legible frame, 30% holding it, 10% leaving.
-    function clockProgress() {
-      const idx = Math.min(3, Math.floor(clock / STEP_MS));
-      const q = clock / STEP_MS - idx;
-      const from = idx * 0.25;
-      if (q < 0.6) return from + (HOLD[idx] - from) * (q / 0.6);
-      if (q < 0.9 || idx === 3) return HOLD[idx];
-      return HOLD[idx] + (from + 0.25 - HOLD[idx]) * ((q - 0.9) / 0.1);
-    }
-
-    function tick(now) {
-      const dt = Math.min(100, Math.max(0, now - lastTick));
-      lastTick = now;
-      if (playing && visible) clock = (clock + dt) % END_MS;
-    }
-
-    function paint(now) {
-      if (!g) return;
-      tick(now);
-      shown = clockProgress();
-      const idx = Math.min(3, Math.floor(clock / STEP_MS));
-      setStage(idx);
-      if (bars[idx]) bars[idx].style.transform = "scaleX(" + (clock / STEP_MS - idx).toFixed(4) + ")";
-      if (vaultRingArc) vaultRingArc.setAttribute("stroke-dashoffset", (100 - shown * 100).toFixed(1));
-      drawScene(shown, reducedMotion ? 4000 : now);
+      bars[s].style.transform = "scaleX(" + ((clock - stepStart(s)) / (stepEnd(s) - stepStart(s))).toFixed(4) + ")";
     }
 
     function loop(now) {
       raf = 0;
-      paint(now);
-      if (visible && playing) raf = requestAnimationFrame(loop);
+      if (!playing || !visible) return;
+      clock = (clock + Math.min(100, Math.max(0, now - last))) % total;
+      last = now;
+      render();
+      raf = requestAnimationFrame(loop);
     }
 
     function wake() {
+      last = performance.now();
       if (!raf) raf = requestAnimationFrame(loop);
     }
 
+    function setPlaying(on) {
+      playing = on;
+      walk.setAttribute("data-playing", String(on));
+      playBtn.setAttribute("aria-label", on ? "Pause animation" : "Play animation");
+      playText.textContent = on ? "Pause" : "Play";
+      wake();
+    }
+
+    playBtn.addEventListener("click", function () { setPlaying(!playing); });
     picks.forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const idx = Number(btn.getAttribute("data-stage-pick"));
-        // While playing, a chosen step restarts and carries on. While paused, it shows its clearest frame.
-        clock = (idx + (playing ? 0 : 0.7)) * STEP_MS;
-        lastTick = performance.now();
+        const i = Number(btn.getAttribute("data-pick"));
+        // Playing: act the step out from its start. Paused: show how the step ends.
+        clock = playing ? stepStart(i) : stepEnd(i) - 1;
+        beat = -1;
+        render();
         wake();
       });
     });
 
-    function setPlaying(on) {
-      playing = on;
-      lcStage.setAttribute("data-playing", String(on));
-      if (playBtn) playBtn.setAttribute("aria-label", on ? "Pause animation" : "Play animation");
-      lastTick = performance.now();
-      wake();
-    }
-    if (playBtn) playBtn.addEventListener("click", function () { setPlaying(!playing); });
-
-    if (!playing) clock = STEP_MS * 0.7;
-    setPlaying(playing);
-    measure();
-    paint(performance.now());
-    themeRedraws.push(function () {
-      paint(performance.now());
-    });
-    if ("ResizeObserver" in window) {
-      new ResizeObserver(function () {
-        measure();
-        paint(performance.now());
-      }).observe(lcCanvas);
-    } else {
-      window.addEventListener("resize", function () {
-        measure();
-        paint(performance.now());
-      }, { passive: true });
-    }
+    if (reducedMotion) clock = stepEnd(0) - 1;
+    render();
+    setPlaying(!reducedMotion);
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
         visible = entries[entries.length - 1].isIntersecting;
-        lastTick = performance.now();
         wake();
-      }).observe(lcCanvas);
-    } else {
-      wake();
+      }, { threshold: 0.25 }).observe(walk.querySelector(".walk-stage"));
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(wake);
   }
 
   /* ---------- Floating Chapter Dock ---------- */
