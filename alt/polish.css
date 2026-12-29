@@ -627,59 +627,98 @@ summary::-webkit-details-marker { display: none; }
 .section.how,
 .section + .section.how { padding: 0; }
 .section + .section.how > .container::before { display: none; }
+.how-header { padding: 72px 0 28px; }
+.how-header .section-head { margin-bottom: 0; }
+.how-scroll-zone { position: relative; }
 .how-stage { display: none; }
-.how-flow { position: relative; padding-block: 88px; }
-.how-steps { display: grid; gap: 40px; margin: 0; padding: 0; list-style: none; }
-.how-copy { max-width: 312px; }
-.how[data-state="unsupported"] .how-copy { max-width: 58ch; }
-.how-copy h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
-.how-copy h3 > .icon { width: 22px; height: 22px; color: var(--accent-ink); }
+.how-flow { position: relative; padding-block: 0 72px; }
+.how-steps { display: grid; gap: 36px; margin: 0; padding: 0; list-style: none; }
+.how-copy { max-width: 58ch; }
+.how-copy h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.how-copy h3 > .icon { width: 20px; height: 20px; color: var(--accent-ink); }
 .how-step[data-step="4"] h3 > .icon { color: var(--burn-ink); }
-.how-copy p { margin: 10px 0 0; font-size: 17px; line-height: 1.55; color: var(--ink-dim); text-wrap: pretty; }
+.how-copy p { margin: 8px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-dim); text-wrap: pretty; }
 
-/* Protocol bench sticks to viewport while steps scroll alongside it */
+/* Full-page protocol bench: sticky 100vh stage with zero overlapping left text column */
 .how[data-state="ready"] .how-stage { position: sticky; top: 0; display: block; height: 100vh; height: 100lvh; overflow: hidden; }
 .how-rail { position: absolute; inset: 0; }
-.how[data-state="ready"] .how-flow { padding-block: 88px 40vh; pointer-events: none; }
+.how[data-state="ready"] .how-flow { padding-block: 0 24vh; pointer-events: none; }
 .how[data-state="ready"] .how-steps { display: block; }
-.how[data-state="ready"] .how-step { display: grid; align-items: center; min-height: 100vh; }
-.how[data-state="ready"] .how-copy,
-.how[data-state="ready"] .section-head > * { width: fit-content; pointer-events: auto; }
-.how[data-state="ready"] .how-copy { cursor: pointer; }
+.how[data-state="ready"] .how-step { min-height: 84vh; }
+/* Keep step descriptions available to screen readers and no-JS fallback, hidden visually on the full-page bench */
+.how[data-state="ready"] .how-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 .how-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 220ms linear; }
 .how[data-state="ready"] .how-canvas { opacity: 1; }
 
-/* Left scrim keeps reading column crisp over the drafting grid in both light and dark modes */
-.how-stage::before {
-  content: "";
+/* Horizontal 5-step interactive scrubber rail centered at top of the full-page stage */
+.how-stepbar {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.98) 12%, rgba(255, 255, 255, 0.88) 26%, rgba(255, 255, 255, 0) 36%);
+  z-index: 3;
+  left: 50%;
+  top: 66px;
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--lift-1);
+  transition: opacity 200ms linear, visibility 200ms;
 }
-html[data-site-theme="dark"] .how-stage::before {
-  background: linear-gradient(90deg, rgba(9, 12, 16, 0.98) 12%, rgba(9, 12, 16, 0.88) 26%, rgba(9, 12, 16, 0) 36%);
+.ch-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: 500 13px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), opacity 160ms var(--ease);
 }
-
-/* Active-step visual tether on desktop (no colored left border) */
-@media (min-width: 961px) {
-  .how[data-state="ready"] .how-copy { transition: opacity 220ms var(--ease); }
-  .how[data-state="ready"][data-step] .how-step:not([aria-current="step"]) .how-copy { opacity: 0.44; }
-  .how[data-state="ready"][data-step] .how-step[aria-current="step"] .how-copy,
-  .how[data-state="ready"][data-step] .how-step:hover .how-copy,
-  .how[data-state="ready"][data-step] .how-step:focus-within .how-copy { opacity: 1; }
+.ch-step-btn:hover { background: var(--surface-2); color: var(--ink); }
+.ch-step-btn[aria-current="step"] {
+  background: var(--seg-thumb);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--lift-1);
 }
-
-.how[data-tamper="true"] .how-step:nth-child(n+4) .how-copy { opacity: 0.28; }
+.ch-step-btn[data-step-jump="4"][aria-current="step"],
+.how[data-tamper="true"] .ch-step-btn[data-step-jump="2"][aria-current="step"] {
+  border-color: var(--burn-border);
+  background: var(--burn-soft);
+  color: var(--burn-ink);
+}
+.how[data-tamper="true"] .ch-step-btn[data-step-jump="3"],
+.how[data-tamper="true"] .ch-step-btn[data-step-jump="4"] {
+  opacity: 0.34;
+}
 
 /* Unified protocol bench console dock */
 .how-tools {
   position: absolute;
   z-index: 3;
-  right: max(4vw, calc((100vw - 1168px) / 2));
-  bottom: 24px;
+  right: max(24px, calc((100vw - 1200px) / 2));
+  bottom: 20px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -692,6 +731,7 @@ html[data-site-theme="dark"] .how-stage::before {
   box-shadow: var(--lift-1);
   transition: opacity 200ms linear, visibility 200ms;
 }
+.how:not([data-live="true"]) .how-stepbar,
 .how:not([data-live="true"]) .how-tools { opacity: 0; visibility: hidden; }
 .how:not([data-live="true"]) .ch-caption,
 .how:not([data-live="true"]) .ch-frame { visibility: hidden; }
@@ -699,22 +739,22 @@ html[data-site-theme="dark"] .how-stage::before {
 .ch-caption {
   position: absolute;
   z-index: 2;
-  left: 65%;
-  top: 68px;
+  left: 50%;
+  top: 112px;
   translate: -50% 0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   width: max-content;
   max-width: calc(100% - 32px);
-  padding: 6px 12px;
+  padding: 5px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--topbar-bg);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   box-shadow: var(--lift-1);
-  font: 500 12.5px/1.4 var(--font-mono);
+  font: 500 12px/1.4 var(--font-mono);
   text-align: center;
   color: var(--ink);
   pointer-events: none;
@@ -735,18 +775,18 @@ html[data-site-theme="dark"] .how-stage::before {
 .ch-frame {
   position: absolute;
   z-index: 2;
-  left: max(4vw, calc((100vw - 1168px) / 2));
-  bottom: 24px;
+  left: max(24px, calc((100vw - 1200px) / 2));
+  bottom: 14px;
   margin: 0;
-  padding: 9px 11px;
-  max-width: 312px;
+  padding: 6px 10px;
+  max-width: min(460px, 48vw);
   border: 1px solid var(--accent-border);
   border-top: 2px solid var(--accent);
   border-radius: 6px;
   background: var(--surface);
   box-shadow: var(--lift-frame);
   color: var(--accent-ink);
-  font: 400 11px/1.5 var(--font-mono);
+  font: 400 10.5px/1.38 var(--font-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   pointer-events: none;
