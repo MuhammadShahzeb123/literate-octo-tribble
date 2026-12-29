@@ -25,16 +25,16 @@ Open **http://127.0.0.1:8080/**. Click **Open a room** to run the actual browser
 
 ## The "How it works" scene
 
-- `how.js` ties the scene to the scroll position, runs the X-ray, MITM and sound buttons, adapts to the site light/dark theme, and skips automatic 3D downloads on Save-Data or 2G connections (with an on-demand load button). `TRACK` in `chamber.js` maps scrolled steps to story time. It loads `chamber.js` and `vendor/three.min.js` (three.js 0.188.0, MIT, about 160 KB gzipped) in parallel only when the section is near the viewport.
-- `chamber.js` draws the story from the clock alone in a lean 2-pass renderer, so it runs both ways and any moment can be seeked. On localhost, `__chamber.seek(39.5)` in the console jumps to a frame and `__chamber.seek(29, true)` does the same with the interceptor on.
-- What it shows follows `app.html`: an X25519 key pair (machined padlock for the public half, hardware-token key for the private half), counter nonces, a 60-digit code, faceted AEAD message packets locked until both people confirm, and chain keys overwritten with zeros on burn. The two message frames are sealed with real AES-256-GCM in the tab, so the byte count and hex are real. The safety codes and memory rows are samples.
-- It pauses off screen, throttles when idle, lowers resolution if frames run slow, shows still frames under reduced motion, and falls back to the written steps without WebGL.
+- `how.js` mounts the zero-dependency High-DPI Canvas 2D protocol bench synchronously, scrubs it with scroll position (zero layout thrash while stationary), drives the X-ray, Inject MITM, Step-3 Flip 1 bit, and Sound buttons, supports keyboard shortcuts (`1`–`5`, `X`, `M`, `S`, `F`), and syncs live with the site light/dark theme.
+- `bench.js` draws the 3-zone trust-boundary schematic (`YOU — TAB RAM`, `UNTRUSTED WIRE` with ephemeral relay slot, WebRTC P2P bus, 60-digit SAS comparator, and hostile passive wiretap + Shannon entropy oscilloscope, and `SAM — TAB RAM`) purely from story clock `t` (`0` to `60`). On localhost, `__chamber.seek(39.2)` jumps to a frame, `__chamber.seek(31.2, true)` shows the MITM attack, and `__chamber.flipBit()` runs the live 1-bit tamper test.
+- What it shows follows `app.html`: X25519 key generation with non-extractable private keys in volatile tab RAM, a 120-second RAM-only encrypted invite relay that evicts once direct WebRTC P2P connects, Triple-DH into HKDF and a 60-digit safety code check, per-message HMAC chain-key ratcheting with real in-tab WebCrypto AES-256-GCM sealing and real 1-bit tamper decryption failure (`OperationError`), and `Uint8Array.fill(0)` RAM zeroization on Burn Room.
+- It pauses off screen and in background tabs, throttles idle frames (`20 FPS` desktop / `12 FPS` mobile), displays crisp still frames under reduced motion, and falls back to the written steps if Canvas 2D is unavailable.
 
 ## Review and prepare static assets
 
 ```sh
 python3 tools/check_release.py
-node --check app.js && node --check wire.js && node --check polish.js && node --check how.js && node --input-type=module --check < chamber.js   # optional syntax checks
+node --check app.js && node --check wire.js && node --check polish.js && node --check bench.js && node --check how.js   # optional syntax checks
 python3 tools/package_client.py                 # rebuild bundled client if needed
 python3 tools/build_site.py ../ephemeral-static # new/empty directory; no deployment
 ```
