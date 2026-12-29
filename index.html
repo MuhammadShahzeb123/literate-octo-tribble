@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
 <title>Ephemeral Chat | Private chat, nothing saved</title>
@@ -235,7 +235,7 @@
     </nav>
 
     <div class="topbar-actions">
-      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Light mode">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
         <span class="mode-seg mode-seg-light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
         <span class="mode-seg mode-seg-slate"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></span>
       </button>
@@ -421,9 +421,18 @@
         <span class="ch-tag ch-box" data-hud="capture" hidden></span>
         <span class="ch-tag" data-hud="rowYou" hidden>YOUR SCREEN</span>
         <span class="ch-tag" data-hud="rowSam" hidden>SAM’S SCREEN</span>
+        <span class="ch-tag ch-y" data-hud="pubLock" hidden>PUBLIC LOCK</span>
+        <span class="ch-tag" data-hud="privKey" hidden>PRIVATE KEY</span>
+        <span class="ch-tag" data-hud="voice" hidden>VOICE CALL</span>
+        <span class="ch-tag ch-r" data-hud="ramZero" hidden>RAM ZEROED 0x00</span>
         <pre class="ch-frame" data-hud="frame" hidden></pre>
         <span class="ch-caption" data-hud="caption" hidden></span>
         <div class="ch-end" data-hud="end" hidden><p data-hud="endMain"></p><p class="ch-end-note" data-hud="endNote">Screenshots and device records stay.</p></div>
+      </div>
+      <div class="how-loader" id="howLoader" aria-live="polite">
+        <span class="how-loader-label">Loading 3D scene…</span>
+        <span class="how-loader-bar" aria-hidden="true"></span>
+        <button type="button" class="ch-btn" id="chSkipBtn">Read steps instead</button>
       </div>
       <div class="how-tools" role="group" aria-label="Scene options">
         <button type="button" class="ch-btn" id="chXray" aria-pressed="false">X-ray</button>
@@ -436,27 +445,30 @@
       <div class="section-head">
         <h2 id="how-title">How it works</h2>
         <p class="section-lead">One room, from the first key to the last.</p>
+        <div class="how-lite-bar" id="howLiteBar">
+          <button type="button" class="btn btn-secondary btn-sm" id="chLoadBtn">Load 3D animation</button>
+        </div>
       </div>
       <ol class="how-steps">
         <li class="how-step" data-step="0"><div class="how-copy">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</h3>
-          <p>Your browser makes a lock and its key. You can share the lock. The key stays in your tab. No phone number, no account.</p>
+          <p>Your browser generates a public lock and a private key in memory. You share the lock; the key never leaves your tab. No account, no phone number.</p>
         </div></li>
         <li class="how-step" data-step="1"><div class="how-copy">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite one person</h3>
-          <p>Send the link any way you like. The relay holds the encrypted setup data for up to 2 minutes.</p>
+          <p>Send the invite link any way you like. The relay holds encrypted setup data for up to 2 minutes, then disappears once you connect directly.</p>
         </div></li>
         <li class="how-step" data-step="2"><div class="how-copy">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare codes</h3>
-          <p>Read the 60 digits to each other on a call. If any differ, stop and open a new room.</p>
+          <p>Both sides compute a 60-digit safety code from the shared keys. Read them aloud on a call — if any digit differs, someone is in the middle.</p>
         </div></li>
         <li class="how-step" data-step="3"><div class="how-copy">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Talk</h3>
-          <p>Your device locks each message and theirs unlocks it. The network only carries scrambled text.</p>
+          <p>Each message is sealed with a fresh AES-256-GCM key and nonce before leaving your device. Anyone tapping the wire captures only unreadable ciphertext.</p>
         </div></li>
         <li class="how-step" data-step="4"><div class="how-copy">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</h3>
-          <p>Choose Burn Room and it closes for both of you. The app keeps no history. Screenshots stay.</p>
+          <p>Choose Burn Room to sever the link and overwrite keys in RAM with zeros for both sides. No history is saved, though screenshots and device records remain.</p>
         </div></li>
       </ol>
     </div>
@@ -503,7 +515,7 @@
           <div class="platform-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
             <div class="panel-top">
               <div>
-                <h3>macOS · Intel and Apple silicon</h3>
+                <h3>macOS (Intel and Apple silicon)</h3>
                 <p>Checks the file, then opens a separate Chromium window with extensions off.</p>
               </div>
               <div class="panel-actions">
@@ -523,7 +535,7 @@
           <div class="platform-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
             <div class="panel-top">
               <div>
-                <h3>Windows · PowerShell 5.1 or later</h3>
+                <h3>Windows (PowerShell 5.1 or later)</h3>
                 <p>Adds desktop and Start menu shortcuts. Checks the file, then opens a separate Chromium window.</p>
               </div>
               <div class="panel-actions">
@@ -543,7 +555,7 @@
           <div class="platform-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
             <div class="panel-top">
               <div>
-                <h3>Linux · x86_64 and arm64</h3>
+                <h3>Linux (x86_64 and arm64)</h3>
                 <p>Keeps a local copy, verifies updates with SHA-256 and opens it in Chromium.</p>
               </div>
               <div class="panel-actions">

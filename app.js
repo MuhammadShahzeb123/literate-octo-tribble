@@ -6,28 +6,29 @@
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Site Reading Mode (Dark Default | Light) ---------- */
+  /* ---------- Site Reading Mode (Light Default | Dark) ---------- */
   const SITE_THEME_PREF = "eph_site_theme";
   const siteThemeToggle = document.getElementById("siteThemeToggle");
   const themeRedraws = [];
 
-  function isSlateMode() {
-    return document.documentElement.dataset.siteTheme !== "light";
+  function isDarkMode() {
+    return document.documentElement.dataset.siteTheme === "dark";
   }
 
   function applySiteTheme(mode, persist) {
-    const light = mode === "light";
-    if (light) {
-      document.documentElement.dataset.siteTheme = "light";
+    const dark = mode === "dark";
+    if (dark) {
+      document.documentElement.dataset.siteTheme = "dark";
     } else {
       delete document.documentElement.dataset.siteTheme;
     }
     if (siteThemeToggle) {
-      siteThemeToggle.setAttribute("aria-pressed", light ? "true" : "false");
+      siteThemeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
+      siteThemeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
     }
     if (persist) {
       try {
-        localStorage.setItem(SITE_THEME_PREF, light ? "light" : "slate");
+        localStorage.setItem(SITE_THEME_PREF, dark ? "dark" : "light");
       } catch (_) {}
     }
     themeRedraws.forEach(function (fn) {
@@ -37,48 +38,84 @@
 
   try {
     const savedMode = localStorage.getItem(SITE_THEME_PREF);
-    if (savedMode === "light") {
-      applySiteTheme("light", false);
+    if (savedMode === "dark") {
+      applySiteTheme("dark", false);
     } else if (siteThemeToggle) {
       siteThemeToggle.setAttribute("aria-pressed", "false");
+      siteThemeToggle.setAttribute("aria-label", "Switch to dark mode");
     }
   } catch (_) {}
 
   if (siteThemeToggle) {
     siteThemeToggle.addEventListener("click", function () {
-      applySiteTheme(isSlateMode() ? "light" : "slate", true);
+      const nextMode = isDarkMode() ? "light" : "dark";
+      if (!reducedMotion && typeof document.startViewTransition === "function") {
+        const rect = siteThemeToggle.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const r = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        try {
+          const vt = document.startViewTransition(function () {
+            applySiteTheme(nextMode, true);
+          });
+          vt.ready.then(function () {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  "circle(0px at " + x + "px " + y + "px)",
+                  "circle(" + r + "px at " + x + "px " + y + "px)"
+                ]
+              },
+              {
+                duration: 420,
+                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                pseudoElement: "::view-transition-new(root)"
+              }
+            );
+          }).catch(function () {});
+          return;
+        } catch (_) {}
+      }
+      applySiteTheme(nextMode, true);
     });
   }
 
   /* ---------- Shared Canvas Helpers ---------- */
-  // "mint" is the accent slot (signal yellow), "ok" marks a verified state.
+  // "mint" is the accent slot (protocol cobalt), "ok" marks a verified state (emerald).
   const PALETTE_LIGHT = {
-    mint: "128, 90, 0",
-    ok: "8, 116, 74",
-    sand: "70, 80, 94",
-    burn: "196, 38, 54",
-    amber: "154, 88, 8",
-    ink: "18, 22, 28",
-    dim: "70, 80, 94"
+    mint: "11, 79, 214",
+    ok: "10, 114, 72",
+    sand: "90, 104, 124",
+    burn: "192, 38, 54",
+    amber: "146, 84, 8",
+    ink: "11, 18, 32",
+    dim: "90, 104, 124"
   };
 
-  const PALETTE_SLATE = {
-    mint: "240, 192, 51",
-    ok: "76, 195, 138",
-    sand: "174, 177, 184",
-    burn: "229, 99, 107",
-    amber: "240, 161, 58",
-    ink: "241, 243, 246",
-    dim: "188, 195, 205"
+  const PALETTE_DARK = {
+    mint: "114, 169, 255",
+    ok: "52, 211, 153",
+    sand: "165, 178, 196",
+    burn: "242, 109, 120",
+    amber: "224, 163, 64",
+    ink: "238, 242, 247",
+    dim: "123, 138, 159"
   };
 
   function sitePalette() {
-    return isSlateMode() ? PALETTE_SLATE : PALETTE_LIGHT;
+    return isDarkMode() ? PALETTE_DARK : PALETTE_LIGHT;
   }
 
   function simFxPalette() {
-    const lightSim = activeSimTheme === "limestone-paper" || activeSimTheme === "solarized-sand" || activeSimTheme === "swiss-ivory";
-    return lightSim ? PALETTE_LIGHT : PALETTE_SLATE;
+    const lightSim =
+      activeSimTheme === "limestone-paper" ||
+      activeSimTheme === "solarized-sand" ||
+      activeSimTheme === "swiss-ivory" ||
+      (activeSimTheme === "mineral-dusk" && !isDarkMode());
+    return lightSim ? PALETTE_LIGHT : PALETTE_DARK;
   }
 
   function readCssToken(name, fallback) {
@@ -148,7 +185,10 @@
     }
 
     function drawHeroAmbient() {
+      const dark = isDarkMode();
       const pal = sitePalette();
+      const restAlpha = dark ? 0.075 : 0.065;
+      const tickAlpha = dark ? 0.09 : 0.08;
       const stepX = 26;
       const stepY = 28;
       const radius = 170;
@@ -158,6 +198,33 @@
       if (age >= 1) pulse = null;
       const front = age * Math.hypot(box.w, box.h) * 0.8;
       hCtx.clearRect(0, 0, box.w, box.h);
+
+      hCtx.lineWidth = 1;
+      for (let r = 2; r < rows; r += 4) {
+        for (let c = 2; c < cols; c += 4) {
+          const tx = Math.round(c * stepX) + 0.5;
+          const ty = Math.round(r * stepY) + 0.5;
+          const distP = pulse ? Math.hypot(tx - pulse.x, ty - pulse.y) : 0;
+          const tHover = pointer ? smooth(1 - Math.hypot(tx - pointer.x, ty - pointer.y) / radius) : 0;
+          const tWave = pulse ? smooth(1 - Math.abs(distP - front) / 90) * (1 - age) : 0;
+          const tCrest = (pulse && front > 28) ? smooth(1 - Math.abs(distP - (front - 54)) / 56) * (1 - age) : 0;
+          const tNear = Math.max(tHover, tWave);
+          if (tCrest > tNear * 0.65 && tCrest > 0.04) {
+            hCtx.strokeStyle = rgba(pal.ok, tickAlpha + tCrest * 0.26);
+          } else if (tNear > 0) {
+            hCtx.strokeStyle = rgba(pal.mint, tickAlpha + tNear * 0.26);
+          } else {
+            hCtx.strokeStyle = rgba(pal.dim, tickAlpha);
+          }
+          hCtx.beginPath();
+          hCtx.moveTo(tx - 2.5, ty);
+          hCtx.lineTo(tx + 2.5, ty);
+          hCtx.moveTo(tx, ty - 2.5);
+          hCtx.lineTo(tx, ty + 2.5);
+          hCtx.stroke();
+        }
+      }
+
       hCtx.font = "500 12px 'IBM Plex Mono', monospace";
       hCtx.textAlign = "center";
       hCtx.textBaseline = "middle";
@@ -165,11 +232,19 @@
         for (let c = 0; c < cols; c++) {
           const x = (c + 0.5) * stepX;
           const y = (r + 0.5) * stepY;
+          const dist = pulse ? Math.hypot(x - pulse.x, y - pulse.y) : 0;
           const hover = pointer ? smooth(1 - Math.hypot(x - pointer.x, y - pointer.y) / radius) : 0;
-          const wave = pulse ? smooth(1 - Math.abs(Math.hypot(x - pulse.x, y - pulse.y) - front) / 90) * (1 - age) : 0;
+          const wave = pulse ? smooth(1 - Math.abs(dist - front) / 90) * (1 - age) : 0;
+          const crest = (pulse && front > 28) ? smooth(1 - Math.abs(dist - (front - 54)) / 56) * (1 - age) : 0;
           const near = Math.max(hover, wave);
-          const shift = (hover > 0 ? Math.floor((pointer.x + pointer.y) / 14) : 0) + (wave > 0 ? Math.floor(age * 16) : 0);
-          hCtx.fillStyle = near > 0 ? rgba(pal.mint, 0.05 + near * 0.35) : rgba(pal.dim, 0.05);
+          const shift = (hover > 0 ? Math.floor((pointer.x + pointer.y) / 14) : 0) + (wave > 0 || crest > 0 ? Math.floor(age * 16) : 0);
+          if (crest > near * 0.65 && crest > 0.04) {
+            hCtx.fillStyle = rgba(pal.ok, 0.06 + crest * 0.38);
+          } else if (near > 0) {
+            hCtx.fillStyle = rgba(pal.mint, 0.06 + near * 0.40);
+          } else {
+            hCtx.fillStyle = rgba(pal.dim, restAlpha);
+          }
           hCtx.fillText(cipherGlyph(r * 977 + c * 131 + shift * 17 + 3), x, y);
         }
       }
@@ -841,13 +916,21 @@
       return;
     }
 
-    const mist = ctx.createRadialGradient(w * 0.8, h * 0.18, 12, w * 0.8, h * 0.18, w * 0.72);
-    mist.addColorStop(0, "rgba(240, 192, 51, 0.04)");
-    mist.addColorStop(1, "rgba(18, 19, 22, 0)");
-    ctx.fillStyle = "#121316";
+    const dark = isDarkMode();
+    ctx.fillStyle = dark ? "#10151d" : "#f8fafc";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = mist;
-    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = dark ? "rgba(196, 214, 242, 0.045)" : "rgba(15, 29, 52, 0.055)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 24; x < w; x += 24) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, h);
+    }
+    for (let y = 24; y < h; y += 24) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(w, y + 0.5);
+    }
+    ctx.stroke();
   }
 
   /* Live Hero Simulator Background Canvas Engine */
@@ -871,6 +954,9 @@
     }
 
     forceRenderSim = renderSimFrame;
+    themeRedraws.push(function () {
+      if (forceRenderSim) forceRenderSim();
+    });
     resizeSimCanvas();
     window.addEventListener("resize", resizeSimCanvas, { passive: true });
     // Event-driven scheduling: offscreen demos and hidden tabs do not need a heartbeat.
@@ -945,6 +1031,7 @@
   });
 
   document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+    let resetTimer = 0;
     btn.addEventListener("click", function () {
       const id = btn.getAttribute("data-copy-target");
       const codeEl = id ? document.getElementById(id) : null;
@@ -954,18 +1041,22 @@
         navigator.clipboard.writeText(text).then(function () {
           btn.textContent = "Copied";
           btn.classList.add("is-copied");
-          setTimeout(function () {
-            btn.textContent = "Copy Command";
+          clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            btn.textContent = "Copy";
             btn.classList.remove("is-copied");
           }, 1800);
         }).catch(function () {
-          btn.textContent = "Copy Unavailable";
+          btn.textContent = "Copy unavailable";
         });
+      } else {
+        btn.textContent = "Copy unavailable";
       }
     });
   });
 
   /* ---------- Real Browser WebCrypto Verification Bench ---------- */
+  const cryptoBench = document.getElementById("cryptoBench");
   const runBenchBtn = document.getElementById("runBenchBtn");
   const benchKey = document.getElementById("benchKey");
   const benchAes = document.getElementById("benchAes");
@@ -990,13 +1081,14 @@
   async function runLiveWebCryptoBench() {
     if (!window.crypto || !window.crypto.subtle) {
       if (benchKey) benchKey.textContent = "WebCrypto requires HTTPS";
+      if (cryptoBench) cryptoBench.setAttribute("data-bench-state", "error");
       return;
     }
 
     const t0 = performance.now();
     if (runBenchBtn) {
       runBenchBtn.disabled = true;
-      runBenchBtn.textContent = "Running WebCrypto Check...";
+      runBenchBtn.textContent = "Running check...";
     }
 
     try {
@@ -1012,7 +1104,7 @@
         pubA = new Uint8Array(await crypto.subtle.exportKey("raw", pairA.publicKey));
         pubB = new Uint8Array(await crypto.subtle.exportKey("raw", pairB.publicKey));
       } catch (_) {
-        algoLabel = "ECDH P-256 (Fallback)";
+        algoLabel = "ECDH P-256 (fallback)";
         const pairA = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
         const pairB = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
         sharedBits = await crypto.subtle.deriveBits({ name: "ECDH", public: pairB.publicKey }, pairA.privateKey, 256);
@@ -1057,6 +1149,7 @@
 
       const elapsed = (performance.now() - t0).toFixed(1);
 
+      if (cryptoBench) cryptoBench.setAttribute("data-bench-state", ok ? "ok" : "error");
       if (benchKey) benchKey.textContent = algoLabel + " OK";
       if (benchAes) benchAes.textContent = ok ? "Verified (" + cipher.byteLength + " B frame)" : "Failed";
       if (benchDisk) benchDisk.textContent = !localStorageReadable ? "Unavailable in this browser" : ephKeys.length === 0 ? "No matching entries" : ephKeys.length + " matching entries";
@@ -1066,11 +1159,12 @@
         benchSasWrap.hidden = false;
       }
     } catch (err) {
+      if (cryptoBench) cryptoBench.setAttribute("data-bench-state", "error");
       if (benchKey) benchKey.textContent = "Error: " + (err && err.message ? err.message : "blocked");
     } finally {
       if (runBenchBtn) {
         runBenchBtn.disabled = false;
-        runBenchBtn.textContent = "Run Live X25519 + AES-256-GCM Check in This Browser";
+        runBenchBtn.textContent = "Run test again";
       }
     }
   }
