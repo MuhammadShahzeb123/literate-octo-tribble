@@ -1,6 +1,6 @@
 # Ephemeral Chat · launch candidate
 
-A build-free refinement of the Ephemeral Chat website and its browser client. It uses a near-black and yellow exchange style with a light mode, and keeps the self-hosted fonts, icon, interactive room, walkthrough, platforms and protocol details. It is a local release candidate; nothing has been published.
+A build-free refinement of the Ephemeral Chat website and its browser client. It defaults to a pure-white cryptographic instrument theme with an opt-in dark mode, and keeps the self-hosted fonts, icon, interactive room, walkthrough, platforms and protocol details. It is a local release candidate; nothing has been published.
 
 ## Preview
 
@@ -25,10 +25,10 @@ Open **http://127.0.0.1:8080/**. Click **Open a room** to run the actual browser
 
 ## The "How it works" scene
 
-- `how.js` is the player (clock, steps, X-ray, MITM, sound). It loads `chamber.js` and `vendor/three.min.js` (three.js 0.188.0, MIT, about 160 KB gzipped) only when the section is near the viewport.
-- `chamber.js` draws every frame from the clock alone, so any moment can be seeked. On localhost, `__chamber.seek(39.5)` in the console jumps to a frame and `__chamber.seek(29, true)` does the same with the interceptor on.
-- What it shows follows `app.html`: X25519 keys, counter nonces, a 60-digit code, messages locked until both people confirm, chain keys filled with zeros on burn. The two message frames are sealed with real AES-256-GCM in the tab, so the byte count and hex are real. The safety codes and memory rows are samples.
-- It pauses off screen, lowers resolution if frames run slow, shows still frames under reduced motion, and falls back to the written steps without WebGL.
+- `how.js` ties the scene to the scroll position, runs the X-ray, MITM and sound buttons, adapts to the site light/dark theme, and skips automatic 3D downloads on Save-Data or 2G connections (with an on-demand load button). `TRACK` in `chamber.js` maps scrolled steps to story time. It loads `chamber.js` and `vendor/three.min.js` (three.js 0.188.0, MIT, about 160 KB gzipped) in parallel only when the section is near the viewport.
+- `chamber.js` draws the story from the clock alone in a lean 2-pass renderer, so it runs both ways and any moment can be seeked. On localhost, `__chamber.seek(39.5)` in the console jumps to a frame and `__chamber.seek(29, true)` does the same with the interceptor on.
+- What it shows follows `app.html`: an X25519 key pair (machined padlock for the public half, hardware-token key for the private half), counter nonces, a 60-digit code, faceted AEAD message packets locked until both people confirm, and chain keys overwritten with zeros on burn. The two message frames are sealed with real AES-256-GCM in the tab, so the byte count and hex are real. The safety codes and memory rows are samples.
+- It pauses off screen, throttles when idle, lowers resolution if frames run slow, shows still frames under reduced motion, and falls back to the written steps without WebGL.
 
 ## Review and prepare static assets
 

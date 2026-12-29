@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="color-scheme" content="dark light">
+<meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Open an end-to-end encrypted room in your browser. No account needed. Compare your safety codes with the other person before you chat.">
 <title>Ephemeral Chat | Private chat, nothing saved</title>
@@ -235,7 +235,7 @@
     </nav>
 
     <div class="topbar-actions">
-      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Light mode">
+      <button class="theme-mode-toggle" id="siteThemeToggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
         <span class="mode-seg mode-seg-light"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></span>
         <span class="mode-seg mode-seg-slate"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></span>
       </button>
@@ -410,78 +410,67 @@
   </section>
 
 
-  <section class="section" id="how-it-works" aria-labelledby="how-title">
-    <div class="container">
+  <section class="section how" id="how-it-works" aria-labelledby="how-title" data-state="idle">
+    <div class="how-rail"><div class="how-stage" id="howStage">
+      <canvas class="how-canvas" aria-hidden="true"></canvas>
+      <div class="ch-hud" aria-hidden="true">
+        <span class="ch-tag ch-name" data-hud="you" hidden>YOU</span>
+        <span class="ch-tag ch-name" data-hud="sam" hidden>SAM</span>
+        <span class="ch-tag ch-y" data-hud="relay" hidden></span>
+        <span class="ch-tag ch-y" data-hud="nonce" hidden></span>
+        <span class="ch-tag ch-box" data-hud="capture" hidden></span>
+        <span class="ch-tag" data-hud="rowYou" hidden>YOUR SCREEN</span>
+        <span class="ch-tag" data-hud="rowSam" hidden>SAM’S SCREEN</span>
+        <span class="ch-tag ch-y" data-hud="pubLock" hidden>PUBLIC LOCK</span>
+        <span class="ch-tag" data-hud="privKey" hidden>PRIVATE KEY</span>
+        <span class="ch-tag" data-hud="voice" hidden>VOICE CALL</span>
+        <span class="ch-tag ch-r" data-hud="ramZero" hidden>RAM ZEROED 0x00</span>
+        <pre class="ch-frame" data-hud="frame" hidden></pre>
+        <span class="ch-caption" data-hud="caption" hidden></span>
+        <div class="ch-end" data-hud="end" hidden><p data-hud="endMain"></p><p class="ch-end-note" data-hud="endNote">Screenshots and device records stay.</p></div>
+      </div>
+      <div class="how-loader" id="howLoader" aria-live="polite">
+        <span class="how-loader-label">Loading 3D scene…</span>
+        <span class="how-loader-bar" aria-hidden="true"></span>
+        <button type="button" class="ch-btn" id="chSkipBtn">Read steps instead</button>
+      </div>
+      <div class="how-tools" role="group" aria-label="Scene options">
+        <button type="button" class="ch-btn" id="chXray" aria-pressed="false">X-ray</button>
+        <button type="button" class="ch-btn ch-btn-red" id="chTamper" aria-pressed="false">Inject MITM</button>
+        <button type="button" class="ch-btn" id="chSound" aria-pressed="false">Sound</button>
+      </div>
+      <p class="ch-sr" id="chStatus" role="status"></p>
+    </div></div>
+    <div class="container how-flow">
       <div class="section-head">
         <h2 id="how-title">How it works</h2>
-        <p class="section-lead">One room, from the first key to the last. Then try to break into it.</p>
+        <p class="section-lead">One room, from the first key to the last.</p>
+        <div class="how-lite-bar" id="howLiteBar">
+          <button type="button" class="btn btn-secondary btn-sm" id="chLoadBtn">Load 3D animation</button>
+        </div>
       </div>
-
-      <div class="chamber" id="chamber" data-state="idle" data-playing="false">
-        <div class="ch-stage" id="chStage" role="img" tabindex="0" aria-describedby="chKeys" aria-label="Animated 3D scene. Random bytes form a key pair on your side and the private half is locked away. An encrypted invite waits at a relay while a network tap scans it and sees only noise. Sam joins and a direct connection forms. Twelve groups of digits line up on both sides. A message is encrypted, captured in transit as unreadable bytes, and opened by Sam. The room is burned: the keys are overwritten and the picture goes dark.">
-          <canvas class="ch-canvas" aria-hidden="true"></canvas>
-          <div class="ch-hud" aria-hidden="true">
-            <span class="ch-tag ch-name" data-hud="you" hidden>YOU</span>
-            <span class="ch-tag ch-name" data-hud="sam" hidden>SAM</span>
-            <span class="ch-tag" data-hud="tap" hidden>NETWORK TAP</span>
-            <span class="ch-tag ch-y" data-hud="relay" hidden></span>
-            <span class="ch-tag ch-y" data-hud="nonce" hidden></span>
-            <span class="ch-tag ch-box" data-hud="capture" hidden></span>
-            <span class="ch-tag" data-hud="rowYou" hidden>YOUR SCREEN</span>
-            <span class="ch-tag" data-hud="rowSam" hidden>SAM’S SCREEN</span>
-            <pre class="ch-frame" data-hud="frame" hidden></pre>
-            <span class="ch-caption" data-hud="caption" hidden></span>
-            <div class="ch-end" data-hud="end" hidden><p data-hud="endMain"></p><p class="ch-end-note" data-hud="endNote">Screenshots and device records stay.</p></div>
-          </div>
-          <p class="ch-fallback">The 3D scene needs WebGL. The steps below tell the same story.</p>
-        </div>
-
-        <div class="ch-controls">
-          <button type="button" class="ch-btn ch-play" id="chPlay"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path class="ico-pause" d="M9 5v14M15 5v14"/><path class="ico-play" d="M7 4.5v15l12-7.5z"/></svg><span id="chPlayText">Play</span></button>
-          <div class="ch-toggles" role="group" aria-label="Scene options">
-            <button type="button" class="ch-btn" id="chXray" aria-pressed="false">X-ray<span class="ch-more"> wire</span></button>
-            <button type="button" class="ch-btn ch-btn-red" id="chTamper" aria-pressed="false"><span class="ch-more">Inject </span>MITM</button>
-            <button type="button" class="ch-btn" id="chSound" aria-pressed="false">Sound</button>
-          </div>
-          <p class="ch-sr" id="chKeys">Hold Space while the scene is focused for the X-ray view.</p>
-          <p class="ch-sr" id="chStatus" role="status"></p>
-        </div>
-
-        <div class="ch-tabs" role="group" aria-label="Room steps">
-          <button type="button" class="ch-tab" data-pick="0" aria-pressed="true">Open</button>
-          <button type="button" class="ch-tab" data-pick="1" aria-pressed="false">Invite</button>
-          <button type="button" class="ch-tab" data-pick="2" aria-pressed="false">Check</button>
-          <button type="button" class="ch-tab" data-pick="3" aria-pressed="false">Talk</button>
-          <button type="button" class="ch-tab" data-pick="4" aria-pressed="false">End</button>
-        </div>
-        <ol class="ch-steps">
-          <li class="ch-step" data-step="0" data-active="true">
-            <span class="ch-bar" aria-hidden="true"></span>
-            <h3><button type="button" class="ch-hit" data-pick="0" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</button></h3>
-            <p>Your browser makes fresh keys. No phone number, no account.</p>
-          </li>
-          <li class="ch-step" data-step="1" data-active="false">
-            <span class="ch-bar" aria-hidden="true"></span>
-            <h3><button type="button" class="ch-hit" data-pick="1" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite one person</button></h3>
-            <p>Send the link any way you like. The relay holds the encrypted setup data for up to 2 minutes.</p>
-          </li>
-          <li class="ch-step" data-step="2" data-active="false">
-            <span class="ch-bar" aria-hidden="true"></span>
-            <h3><button type="button" class="ch-hit" data-pick="2" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare codes</button></h3>
-            <p>Read the 60 digits to each other on a call. If any differ, stop and open a new room.</p>
-          </li>
-          <li class="ch-step" data-step="3" data-active="false">
-            <span class="ch-bar" aria-hidden="true"></span>
-            <h3><button type="button" class="ch-hit" data-pick="3" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Talk</button></h3>
-            <p>Your device locks each message and theirs unlocks it. The network only carries scrambled text.</p>
-          </li>
-          <li class="ch-step" data-step="4" data-active="false">
-            <span class="ch-bar" aria-hidden="true"></span>
-            <h3><button type="button" class="ch-hit" data-pick="4" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</button></h3>
-            <p>Choose Burn Room and it closes for both of you. The app keeps no history. Screenshots stay.</p>
-          </li>
-        </ol>
-      </div>
+      <ol class="how-steps">
+        <li class="how-step" data-step="0"><div class="how-copy">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</h3>
+          <p>Your browser generates a public lock and a private key in memory. You share the lock; the key never leaves your tab. No account, no phone number.</p>
+        </div></li>
+        <li class="how-step" data-step="1"><div class="how-copy">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite one person</h3>
+          <p>Send the invite link any way you like. The relay holds encrypted setup data for up to 2 minutes, then disappears once you connect directly.</p>
+        </div></li>
+        <li class="how-step" data-step="2"><div class="how-copy">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare codes</h3>
+          <p>Both sides compute a 60-digit safety code from the shared keys. Read them aloud on a call — if any digit differs, someone is in the middle.</p>
+        </div></li>
+        <li class="how-step" data-step="3"><div class="how-copy">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Talk</h3>
+          <p>Each message is sealed with a fresh AES-256-GCM key and nonce before leaving your device. Anyone tapping the wire captures only unreadable ciphertext.</p>
+        </div></li>
+        <li class="how-step" data-step="4"><div class="how-copy">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</h3>
+          <p>Choose Burn Room to sever the link and overwrite keys in RAM with zeros for both sides. No history is saved, though screenshots and device records remain.</p>
+        </div></li>
+      </ol>
     </div>
   </section>
 
@@ -526,7 +515,7 @@
           <div class="platform-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos" hidden>
             <div class="panel-top">
               <div>
-                <h3>macOS · Intel and Apple silicon</h3>
+                <h3>macOS (Intel and Apple silicon)</h3>
                 <p>Checks the file, then opens a separate Chromium window with extensions off.</p>
               </div>
               <div class="panel-actions">
@@ -546,7 +535,7 @@
           <div class="platform-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
             <div class="panel-top">
               <div>
-                <h3>Windows · PowerShell 5.1 or later</h3>
+                <h3>Windows (PowerShell 5.1 or later)</h3>
                 <p>Adds desktop and Start menu shortcuts. Checks the file, then opens a separate Chromium window.</p>
               </div>
               <div class="panel-actions">
@@ -566,7 +555,7 @@
           <div class="platform-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
             <div class="panel-top">
               <div>
-                <h3>Linux · x86_64 and arm64</h3>
+                <h3>Linux (x86_64 and arm64)</h3>
                 <p>Keeps a local copy, verifies updates with SHA-256 and opens it in Chromium.</p>
               </div>
               <div class="panel-actions">
