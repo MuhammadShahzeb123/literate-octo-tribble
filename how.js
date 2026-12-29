@@ -12,16 +12,15 @@
   }
 
   const get = function (id) { return document.getElementById(id); };
+  const zone = get('howScrollZone') || root;
   const xrayBtn = get('chXray');
   const tamperBtn = get('chTamper');
   const flipBtn = get('chFlipBit');
   const soundBtn = get('chSound');
   const status = get('chStatus');
-  const head = root.querySelector('.section-head');
   const steps = Array.from(root.querySelectorAll('.how-step'));
-  const copies = steps.map(function (s) { return s.querySelector('.how-copy'); });
+  const stepBtns = Array.from(root.querySelectorAll('[data-step-jump]'));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const narrow = window.matchMedia('(max-width: 960px)');
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
 
   let view = null;
@@ -41,7 +40,6 @@
   let flipBtnVisible = false;
 
   // Cached scroll/layout metrics so stationary idle frames perform ZERO DOM layout reads
-  let cachedRest = 0;
   let cachedScrollY = -1;
   let cachedX = 0;
   let cachedLive = 'false';
@@ -59,11 +57,6 @@
     status.textContent = msg;
   }
 
-  function refreshRest() {
-    cachedRest = narrow.matches && copies[0] ? (parseFloat(getComputedStyle(copies[0]).top) || 0) : 0;
-    forceLayoutRead = true;
-  }
-
   function scrolled() {
     if (!steps[0]) return 0;
     const a = steps[0].getBoundingClientRect();
@@ -76,10 +69,8 @@
     cachedScrollY = sy;
     forceLayoutRead = false;
     cachedX = scrolled();
-    cachedLive = String(
-      (narrow.matches ? (head ? head.getBoundingClientRect().bottom < 64 : true) : root.getBoundingClientRect().top <= 0) &&
-      cachedX < 4.88
-    );
+    const zRect = zone.getBoundingClientRect();
+    cachedLive = String(zRect.top <= 48 && zRect.bottom > 180 && cachedX < 4.92);
     return true;
   }
 
@@ -101,9 +92,15 @@
     return tamper ? Math.min(t, benchMod.TAMPER_END - 0.1) : t;
   }
 
-  function updateActiveStep(x) {
-    if (!steps.length) return;
-    const idx = Math.max(0, Math.min(steps.length - 1, Math.floor(x + (narrow.matches ? 0.24 : 0))));
+  function stepIndexForTime(t) {
+    if (t < 10.2) return 0;
+    if (t < 22.0) return 1;
+    if (t < 34.0) return 2;
+    if (t < 48.0) return 3;
+    return 4;
+  }
+
+  function setStepIndicators(idx) {
     if (idx === lastActiveStep) return;
     lastActiveStep = idx;
     root.setAttribute('data-step', String(idx));
@@ -111,6 +108,16 @@
       if (i === idx) steps[i].setAttribute('aria-current', 'step');
       else steps[i].removeAttribute('aria-current');
     }
+    for (let i = 0; i < stepBtns.length; i += 1) {
+      if (i === idx) stepBtns[i].setAttribute('aria-current', 'step');
+      else stepBtns[i].removeAttribute('aria-current');
+    }
+  }
+
+  function updateActiveStep(x) {
+    if (!steps.length) return;
+    const idx = Math.max(0, Math.min(steps.length - 1, Math.floor(x)));
+    setStepIndicators(idx);
   }
 
   function syncFlipButton(t) {
@@ -119,22 +126,6 @@
     if (show !== flipBtnVisible) {
       flipBtnVisible = show;
       flipBtn.hidden = !show;
-    }
-  }
-
-  // On small screens each step's copy waits below the bench, then fades as the next step pushes it up.
-  function fadeCopies() {
-    if (!narrow.matches) {
-      for (let i = 0; i < copies.length; i += 1) {
-        if (copies[i] && copies[i].style.opacity) copies[i].style.opacity = '';
-      }
-      return;
-    }
-    const tops = copies.map(function (c) { return c ? c.getBoundingClientRect().top : 0; });
-    for (let i = 0; i < copies.length; i += 1) {
-      if (!copies[i]) continue;
-      const op = Math.max(0, Math.min(1, 1 - (cachedRest - tops[i] - 4) / 90)).toFixed(3);
-      if (copies[i].style.opacity !== op) copies[i].style.opacity = op;
     }
   }
 
@@ -164,9 +155,10 @@
     if (!view) return;
     readScrollState();
     const t = pinned === null
-      ? (clock < 0 ? target(cachedX + (narrow.matches ? 0.24 : 0)) : clock)
+      ? (clock < 0 ? target(cachedX) : clock)
       : pinned;
     syncFlipButton(t);
+    setStepIndicators(stepIndexForTime(t));
     view.draw(t, tamper, 0, idle);
     lastDraw = performance.now();
   }
@@ -175,15 +167,13 @@
     raf = 0;
     if (!view || !visible || document.hidden) return;
 
-    const layoutChanged = readScrollState();
+    readScrollState();
     const x = cachedX;
     if (pinned === null && root.getAttribute('data-live') !== cachedLive) {
       root.setAttribute('data-live', cachedLive);
     }
-    updateActiveStep(x);
-    if (layoutChanged) fadeCopies();
 
-    const to = pinned === null ? target(x + (narrow.matches ? 0.24 : 0)) : pinned;
+    const to = pinned === null ? target(x) : pinned;
     const settling = view.settling();
     const moving = clock < 0 || Math.abs(to - clock) >= 0.002 || settling || (now - lastInteract < 1200);
 
@@ -206,6 +196,8 @@
     if (!reduced.matches) idle += dt;
 
     syncFlipButton(clock);
+    if (pinned === null) updateActiveStep(x);
+    else setStepIndicators(stepIndexForTime(clock));
 
     if (clock > before && clock - before < 1.5 && sound) {
       cueList.forEach(function (c) {
@@ -290,16 +282,14 @@
 
   cueList = view.cues(false);
   root.setAttribute('data-state', 'ready');
-  refreshRest();
   view.resize();
   lastInteract = performance.now();
   last = lastInteract;
 
   readScrollState();
   if (root.getAttribute('data-live') !== cachedLive) root.setAttribute('data-live', cachedLive);
-  updateActiveStep(cachedX);
-  fadeCopies();
-  clock = target(cachedX + (narrow.matches ? 0.24 : 0));
+  clock = target(cachedX);
+  setStepIndicators(stepIndexForTime(clock));
   syncFlipButton(clock);
   view.draw(clock, tamper, 0, idle);
   lastDraw = performance.now();
@@ -309,11 +299,11 @@
   if (flipBtn) flipBtn.addEventListener('click', triggerFlipBit);
   if (soundBtn) soundBtn.addEventListener('click', toggleSound);
 
-  // Clicking a step smoothly scrolls directly to it
-  steps.forEach(function (step, idx) {
-    const copy = step.querySelector('.how-copy');
-    if (!copy) return;
-    copy.addEventListener('click', function () {
+  // Clicking any step pill in the top stage bar smoothly scrolls straight to that step
+  stepBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const idx = Number(btn.getAttribute('data-step-jump'));
+      if (Number.isNaN(idx)) return;
       pinned = null;
       lastInteract = performance.now();
       scrollToStep(idx, idx === 2 && tamper ? 0.62 : 0.48);
@@ -357,8 +347,7 @@
   }, { passive: true });
 
   new ResizeObserver(function () {
-    refreshRest();
-    fadeCopies();
+    forceLayoutRead = true;
     if (view) {
       view.resize();
       lastInteract = performance.now();
@@ -412,6 +401,7 @@
         if (tamperBtn) tamperBtn.setAttribute('aria-pressed', String(tamper));
         root.setAttribute('data-tamper', String(tamper));
         root.setAttribute('data-live', 'true');
+        setStepIndicators(stepIndexForTime(t));
         syncFlipButton(t);
         lastInteract = performance.now();
         view.draw(t, tamper, 0.016, idle);

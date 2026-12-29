@@ -228,8 +228,8 @@
     return out;
   }
 
-  const RAM_YOU = makeRamBytes(17.4, 32);
-  const RAM_SAM = makeRamBytes(93.8, 32);
+  const RAM_YOU = makeRamBytes(17.4, 48);
+  const RAM_SAM = makeRamBytes(93.8, 48);
   const RELAY_HEX = makeRamBytes(211.2, 24);
 
   /* ---------- captions (zero middle dots) ---------- */
@@ -1079,17 +1079,18 @@
       }
     }
 
-    /* ---------- Desktop 3-Zone Trust-Boundary Schematic ---------- */
+    /* ---------- Full-Page 3-Zone Trust-Boundary Schematic (cssW >= 760) ---------- */
     function drawDesktop(t, tamper, idle, flipP) {
-      const containerLeft = Math.max(cssW * 0.04, (cssW - 1168) / 2);
-      const safeL = Math.max(containerLeft + 348, cssW * 0.34);
-      const safeR = cssW - Math.max(24, containerLeft);
-      const safeT = 112;
-      const safeB = cssH - 84;
-      const safeW = Math.max(460, safeR - safeL);
+      const padX = cssW >= 1080 ? 32 : 20;
+      const maxBenchW = Math.min(1200, cssW - padX * 2);
+      const safeL = Math.round((cssW - maxBenchW) / 2);
+      const safeR = safeL + maxBenchW;
+      const safeT = 150;
+      const safeB = cssW <= 900 ? cssH - 134 : cssH - 86;
+      const safeW = Math.max(560, safeR - safeL);
       const safeH = Math.max(360, safeB - safeT);
 
-      const enclaveW = clamp(Math.round(safeW * 0.27), 156, 250);
+      const enclaveW = clamp(Math.round(safeW * 0.275), 184, 320);
       const dmzW = safeW - enclaveW * 2;
       const youX = safeL;
       const dmzX = safeL + enclaveW;
@@ -1816,7 +1817,7 @@
       ctx.fillText(s.zeroProg > 0.01 ? 'VOLATILE RAM — ZEROING 0x00' : 'VOLATILE RAM REGISTERS', innerX, midBayY - 1);
 
       const ramRows = midBayH >= 120 ? 5 : 4;
-      const ramCols = innerW >= 186 ? 4 : 3;
+      const ramCols = innerW >= 256 ? 6 : (innerW >= 186 ? 4 : 3);
       const ratchetRow = (t >= 34.2 && t < 48.0) ? (isYou ? 1 : 2) : -1;
       const wipePartial = (t >= 24.8 && t < 48.0) ? 1 : 0; // d1..d3 / mk0 wiped to 00 in row 0
       const ramZero = clamp(s.zeroProg * 1.25, 0, 1);
@@ -2234,19 +2235,19 @@
       }
     }
 
-    /* ---------- Compact Mobile / Tablet Layout (cssW <= 960, tuned for 390x844) ---------- */
+    /* ---------- Full-Page Compact Mobile Layout (cssW < 760, tuned for 390x844) ---------- */
     function drawMobile(t, tamper, idle, flipP) {
-      const padX = cssW <= 600 ? 12 : 24;
+      const padX = cssW <= 600 ? 12 : 20;
       const safeL = padX;
       const safeR = cssW - padX;
-      const safeT = cssW <= 600 ? 148 : 152;
-      const safeB = cssH - 266;
+      const safeT = 148;
+      const safeB = cssH - 134;
       const safeW = Math.max(260, safeR - safeL);
-      const safeH = Math.max(200, safeB - safeT);
+      const safeH = Math.max(260, safeB - safeT);
       const cx = safeL + safeW * 0.5;
 
       // Bottom Wiretap + Shannon Entropy strip
-      const tapH = clamp(Math.round(safeH * 0.25), 68, 92);
+      const tapH = clamp(Math.round(safeH * 0.22), 78, 108);
       const tapY = safeB - tapH;
       const mainH = Math.max(120, tapY - safeT - 10);
 
@@ -2655,7 +2656,7 @@
       ctx.drawImage(gridCache, 0, 0);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (cssW > 960) drawDesktop(clock, !!tamper, idle || 0, flipP);
+      if (cssW >= 760) drawDesktop(clock, !!tamper, idle || 0, flipP);
       else drawMobile(clock, !!tamper, idle || 0, flipP);
 
       updateDomOverlays(clock, !!tamper, flipP);

@@ -412,45 +412,56 @@
 
 
   <section class="section how" id="how-it-works" aria-labelledby="how-title" data-state="idle">
-    <div class="how-rail"><div class="how-stage" id="howStage">
-      <canvas class="how-canvas" aria-hidden="true"></canvas>
-      <span class="ch-caption" id="benchCaption" aria-hidden="true" hidden></span>
-      <pre class="ch-frame" id="benchFrame" aria-hidden="true" hidden></pre>
-      <div class="how-tools" role="group" aria-label="Scene options">
-        <button type="button" class="ch-btn" id="chXray" aria-pressed="false">X-ray</button>
-        <button type="button" class="ch-btn ch-btn-red" id="chTamper" aria-pressed="false">Inject MITM</button>
-        <button type="button" class="ch-btn ch-btn-red" id="chFlipBit" hidden>Flip 1 bit</button>
-        <button type="button" class="ch-btn" id="chSound" aria-pressed="false">Sound</button>
-      </div>
-      <p class="ch-sr" id="chStatus" role="status"></p>
-    </div></div>
-    <div class="container how-flow">
+    <div class="container how-header">
       <div class="section-head">
         <h2 id="how-title">How it works</h2>
         <p class="section-lead">One room, from the first key to the last.</p>
       </div>
-      <ol class="how-steps">
-        <li class="how-step" data-step="0"><div class="how-copy" tabindex="0">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</h3>
-          <p>Your browser generates a public lock and a private key in memory. You share the lock; the key never leaves your tab. No account, no phone number.</p>
-        </div></li>
-        <li class="how-step" data-step="1"><div class="how-copy" tabindex="0">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite one person</h3>
-          <p>Send the invite link any way you like. The relay holds encrypted setup data for up to 2 minutes, then disappears once you connect directly.</p>
-        </div></li>
-        <li class="how-step" data-step="2"><div class="how-copy" tabindex="0">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare codes</h3>
-          <p>Both sides compute a 60-digit safety code from the shared keys. Read them aloud on a call — if any digit differs, someone is in the middle.</p>
-        </div></li>
-        <li class="how-step" data-step="3"><div class="how-copy" tabindex="0">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Talk</h3>
-          <p>Each message is sealed with a fresh AES-256-GCM key and nonce before leaving your device. Anyone tapping the wire captures only unreadable ciphertext.</p>
-        </div></li>
-        <li class="how-step" data-step="4"><div class="how-copy" tabindex="0">
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</h3>
-          <p>Choose Burn Room to sever the link and overwrite keys in RAM with zeros for both sides. No history is saved, though screenshots and device records remain.</p>
-        </div></li>
-      </ol>
+    </div>
+    <div class="how-scroll-zone" id="howScrollZone">
+      <div class="how-rail"><div class="how-stage" id="howStage">
+        <canvas class="how-canvas" aria-hidden="true"></canvas>
+        <div class="how-stepbar" role="group" aria-label="Walkthrough steps">
+          <button type="button" class="ch-step-btn" data-step-jump="0" aria-current="step">Open</button>
+          <button type="button" class="ch-step-btn" data-step-jump="1">Invite</button>
+          <button type="button" class="ch-step-btn" data-step-jump="2">Verify</button>
+          <button type="button" class="ch-step-btn" data-step-jump="3">Talk</button>
+          <button type="button" class="ch-step-btn" data-step-jump="4">Burn</button>
+        </div>
+        <span class="ch-caption" id="benchCaption" aria-hidden="true" hidden></span>
+        <pre class="ch-frame" id="benchFrame" aria-hidden="true" hidden></pre>
+        <div class="how-tools" role="group" aria-label="Scene options">
+          <button type="button" class="ch-btn" id="chXray" aria-pressed="false">X-ray</button>
+          <button type="button" class="ch-btn ch-btn-red" id="chTamper" aria-pressed="false">Inject MITM</button>
+          <button type="button" class="ch-btn ch-btn-red" id="chFlipBit" hidden>Flip 1 bit</button>
+          <button type="button" class="ch-btn" id="chSound" aria-pressed="false">Sound</button>
+        </div>
+        <p class="ch-sr" id="chStatus" role="status"></p>
+      </div></div>
+      <div class="container how-flow">
+        <ol class="how-steps">
+          <li class="how-step" data-step="0"><div class="how-copy">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-key-round"/></svg>Open a room</h3>
+            <p>Your browser generates a public lock and a private key in memory. You share the lock; the key never leaves your tab. No account, no phone number.</p>
+          </div></li>
+          <li class="how-step" data-step="1"><div class="how-copy">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Invite one person</h3>
+            <p>Send the invite link any way you like. The relay holds encrypted setup data for up to 2 minutes, then disappears once you connect directly.</p>
+          </div></li>
+          <li class="how-step" data-step="2"><div class="how-copy">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>Compare codes</h3>
+            <p>Both sides compute a 60-digit safety code from the shared keys. Read them aloud on a call — if any digit differs, someone is in the middle.</p>
+          </div></li>
+          <li class="how-step" data-step="3"><div class="how-copy">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-message-square"/></svg>Talk</h3>
+            <p>Each message is sealed with a fresh AES-256-GCM key and nonce before leaving your device. Anyone tapping the wire captures only unreadable ciphertext.</p>
+          </div></li>
+          <li class="how-step" data-step="4"><div class="how-copy">
+            <h3><svg class="icon" aria-hidden="true"><use href="#i-trash-2"/></svg>End the room</h3>
+            <p>Choose Burn Room to sever the link and overwrite keys in RAM with zeros for both sides. No history is saved, though screenshots and device records remain.</p>
+          </div></li>
+        </ol>
+      </div>
     </div>
   </section>
 

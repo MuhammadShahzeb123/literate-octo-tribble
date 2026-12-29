@@ -122,47 +122,40 @@
   .platform-tab { flex: 1 0 auto; white-space: nowrap; }
 }
 
-/* Phones and tablets: the protocol bench sits high, each step's copy waits below it. */
-@media (max-width: 960px) {
-  .ch-btn { min-height: 38px; }
+/* Phones and tablets: full-page protocol bench with compact top step bar and bottom console dock. */
+@media (max-width: 900px) {
+  .how-header { padding: 52px 0 20px; }
+  .how-stepbar {
+    top: 62px;
+    max-width: calc(100% - 20px);
+  }
+  .ch-step-btn { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+  .ch-caption { top: 108px; font-size: 11px; }
+  .ch-btn { min-height: 36px; }
   .how-tools {
     left: 50%;
     right: auto;
-    top: 62px;
-    bottom: auto;
+    bottom: calc(74px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     width: max-content;
     max-width: calc(100% - 20px);
     justify-content: center;
   }
-
-  /* Dual-theme bottom scrim keeps mobile reading copy crisp below the bench safe band */
-  .how-stage::before {
-    background: linear-gradient(0deg, #ffffff 23%, rgba(255, 255, 255, 0.94) 29%, rgba(255, 255, 255, 0) 35%);
+  .ch-frame {
+    left: 12px;
+    right: 12px;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    max-width: none;
+    font-size: 10.5px;
   }
-  html[data-site-theme="dark"] .how-stage::before {
-    background: linear-gradient(0deg, #090c10 23%, rgba(9, 12, 16, 0.92) 29%, rgba(9, 12, 16, 0) 35%);
-  }
-
-  .how[data-state="ready"] .how-step { display: block; }
-  .how[data-state="ready"] .how-copy {
-    position: sticky;
-    top: calc(100vh - 256px);
-    top: calc(100svh - 256px - env(safe-area-inset-bottom));
-    max-width: 520px;
-    margin-inline: auto;
-  }
-  .how-copy h3 { font-size: 21px; }
-  .how-copy p { font-size: 16px; margin-top: 6px; }
-  .how[data-state="ready"] .section-head { padding-top: 64px; }
-  .ch-caption { left: 50%; top: 112px; font-size: 11.5px; }
-  .ch-frame { right: 12px; left: 12px; bottom: 268px; max-width: none; font-size: 11px; }
 }
 
 @media (max-width: 600px) {
+  .how-header { padding: 40px 0 16px; }
+  .ch-step-btn { padding: 0 8px; font-size: 12px; }
   .how-tools { gap: 3px; padding: 3px; }
-  .ch-btn { min-height: 36px; padding: 0 9px; font-size: 12.5px; }
-  .ch-caption { top: 110px; padding: 5px 10px; font-size: 10.5px; }
+  .ch-btn { min-height: 34px; padding: 0 9px; font-size: 12px; }
+  .ch-caption { top: 106px; padding: 4px 10px; font-size: 10.5px; }
 
   .section { padding: 56px 0; }
   .section + .section > .container::before { margin-bottom: 48px; }
